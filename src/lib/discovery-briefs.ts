@@ -408,7 +408,7 @@ const printServicesBrief: DiscoveryBrief = {
   handoffDescription:
     'Once we have this context, we can shape a practical website and social media plan that fits the business instead of guessing from the outside.',
   preparedFor: 'Highbee',
-  downloadFileName: 'print-branding-website-discovery-answers.txt',
+  downloadFileName: 'print-branding-website-discovery-handoff.md',
 }
 
 const localBusinessBrief: DiscoveryBrief = {
@@ -768,7 +768,7 @@ const localBusinessBrief: DiscoveryBrief = {
   handoffDescription:
     'Once we have this context, we can recommend the simplest useful website and marketing plan for the business.',
   preparedFor: 'Highbee',
-  downloadFileName: 'local-business-discovery-answers.txt',
+  downloadFileName: 'local-business-discovery-handoff.md',
 }
 
 export const discoveryBriefs = {
