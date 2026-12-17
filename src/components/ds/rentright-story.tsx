@@ -96,7 +96,7 @@ function ChapterVisual({ id }: { id: ChapterId }) {
 }
 
 /** The tinted, gridded backdrop the screens sit on. */
-function Stage({ className, children }: { className: string; children: ReactNode }) {
+export function Stage({ className, children }: { className: string; children: ReactNode }) {
   // className carries the position (relative or sticky): cx doesn't merge clashing classes.
   return (
     <div className={cx('overflow-hidden rounded-hb-xl border border-hb-line bg-hb-muted', className)}>

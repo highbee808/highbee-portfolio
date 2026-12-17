@@ -404,6 +404,56 @@ body {
 }
 
 /* =====================================================================
+   Print (the resume). A4 with quiet margins, colours kept as designed.
+   ===================================================================== */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: #fff;
+  }
+  /* Nothing waits for a scroll on paper */
+  .hb-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* =====================================================================
+   Timed progress (the Process stepper). One CSS animation per step, so
+   nothing re-renders per frame; animation-play-state pauses it.
+   ===================================================================== */
+@keyframes hb-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes hb-ring {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.hb-fill {
+  transform-origin: left;
+  animation-name: hb-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.hb-ring {
+  stroke-dashoffset: 1;
+  animation-name: hb-ring;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* =====================================================================
    Theme switch — circular reveal via View Transitions
    ===================================================================== */
 html.hb-theme-switching,

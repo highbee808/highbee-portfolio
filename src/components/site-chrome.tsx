@@ -2,28 +2,21 @@
 
 import { usePathname } from 'next/navigation'
 import { ChatWidget } from '@/components/chat/chat-widget'
-import { CustomCursor } from '@/components/ui/custom-cursor'
-import { ScrollProgress } from '@/components/ui/scroll-progress'
-import { StickyHeader } from '@/components/ui/sticky-header'
 
+/**
+ * Site-wide extras. Every public page is built on the Highbee design system
+ * and brings its own header, so the only shared piece is the chat assistant.
+ * Client discovery forms, the style guide and the admin area go without it.
+ */
 export function SiteChrome() {
   const pathname = usePathname()
-  if (pathname.startsWith('/discovery') || pathname.startsWith('/style-guide')) {
+  if (['/discovery', '/style-guide', '/admin'].some((p) => pathname.startsWith(p))) {
     return null
   }
-
-  // The homepage is built on the new design system and brings its own header;
-  // it shares the chat assistant, which is styled with the same tokens.
-  if (pathname === '/') {
-    return <ChatWidget />
-  }
-
+  // Never printed: the resume prints as a clean page.
   return (
-    <>
-      <CustomCursor />
-      <ScrollProgress />
-      <StickyHeader />
+    <div className="print:hidden">
       <ChatWidget />
-    </>
+    </div>
   )
 }

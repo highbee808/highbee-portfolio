@@ -1,130 +1,162 @@
-'use client'
+import type { Metadata } from 'next'
+import type { ReactNode } from 'react'
+import { Button, Status } from '@/components/ds/primitives'
+import { WebScreen } from '@/components/ds/rentright'
+import { LAUNCHKIT_SCREENS } from '@/components/ds/open-source'
+import { CaseHeader, CaseSection, NextCase, PageShell, Points, Rows, Showcase } from '@/components/ds/page-kit'
 
-import { FileText, Shield, Zap, Download, Globe, Smartphone, Palette, Layers, Sparkles, Code2 } from 'lucide-react'
-import {
-  CaseStudyShell,
-  CaseHero,
-  CaseSection,
-  CaseGrid,
-  CaseCard,
-  CaseRows,
-  CaseOutcome,
-  CaseCTA,
-} from '@/components/case-study/case-study'
-import { FadeUp } from '@/components/ui/reveal'
+const TITLE = 'LaunchKit case study'
+const DESCRIPTION =
+  'LaunchKit is a free, open-source legal document generator by Highbee: 31 document types, made in the browser, with no account.'
 
-const stats = [
-  { value: '15', label: 'Documents' },
-  { value: '<60s', label: 'Generation' },
-  { value: '60fps', label: 'Animations' },
-  { value: 'PWA', label: 'Installable' },
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: '/projects/launchkit' },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: '/projects/launchkit', type: 'article' },
+  twitter: { title: TITLE, description: DESCRIPTION },
+}
+
+const FACTS = [
+  { label: 'Documents', value: '31 templates in 8 categories' },
+  { label: 'Export', value: 'Markdown, HTML or copy' },
+  { label: 'Account', value: 'None needed' },
+  { label: 'Cost', value: 'Free' },
+  { label: 'Stack', value: 'Next.js · TypeScript · Framer Motion · Radix UI' },
+  { label: 'Code', value: 'github.com/highbee808/launchkit', href: 'https://github.com/highbee808/launchkit' },
 ]
 
-const designPrinciples = [
-  { icon: Palette, title: 'Spotify-Inspired Theme', description: 'Dark background with signature green accents. A premium feel without the premium price.' },
-  { icon: Layers, title: 'Glass Morphism', description: 'Frosted glass cards with backdrop blur, subtle borders, and layered shadows for depth.' },
-  { icon: Sparkles, title: 'Polished Animations', description: 'Staggered fade-ins, press-scale interactions, and smooth transitions throughout.' },
-  { icon: Code2, title: 'DM Sans + Instrument Serif', description: 'Clean sans-serif body paired with editorial italic serif for headlines.' },
+const STEPS = [
+  {
+    title: 'Pick a document',
+    detail:
+      'Thirty-one templates across legal, privacy, business, compliance, SaaS, e-commerce, community, and contracts and HR.',
+  },
+  {
+    title: 'Answer a short form',
+    detail: 'The form asks for your business details, and the document is written around them.',
+  },
+  {
+    title: 'Download or copy',
+    detail: 'Save it as Markdown or HTML, or copy it. Past documents stay in your browser under Generated.',
+  },
 ]
 
-const features = [
-  { icon: FileText, title: '15 Document Types', description: 'Privacy policies, terms of service, NDAs, GDPR checklists, and more.' },
-  { icon: Shield, title: 'GDPR & CCPA Ready', description: 'All templates designed for compliance with major privacy regulations.' },
-  { icon: Zap, title: 'Instant Generation', description: 'Client-side processing means documents generate in under 60 seconds.' },
-  { icon: Download, title: 'Multiple Exports', description: 'Download as Markdown, HTML, or copy directly to clipboard.' },
-  { icon: Globe, title: 'No Account Required', description: 'Generate unlimited documents without signup or payment.' },
-  { icon: Smartphone, title: 'PWA Support', description: 'Install as an app on iOS and Android for quick access.' },
+const SAFARI = [
+  {
+    title: 'Animations stuttered',
+    detail: (
+      <>
+        Moving elements get their own GPU layer with <Code>translate3d(0, 0, 0)</Code> and{' '}
+        <Code>backface-visibility: hidden</Code>.
+      </>
+    ),
+  },
+  {
+    title: 'Blurred cards flickered',
+    detail: (
+      <>
+        <Code>isolation: isolate</Code> gives each frosted card its own stacking context, which stops WebKit redrawing
+        it.
+      </>
+    ),
+  },
+  {
+    title: 'Accordions jumped',
+    detail: 'A dedicated accordion fix for the way WebKit animates height.',
+  },
+  {
+    title: 'Late content missed the fixes',
+    detail: (
+      <>
+        A <Code>MutationObserver</Code> applies the same fixes to anything rendered after the page loads.
+      </>
+    ),
+  },
 ]
 
-const safariChallenges = [
-  { problem: 'Animation lag', solution: 'GPU acceleration via translate3d(0,0,0) and backface-visibility: hidden.' },
-  { problem: 'Backdrop-blur flickering', solution: 'isolation: isolate creates a new stacking context, fixing WebKit rendering.' },
-  { problem: 'Accordion height bugs', solution: 'Switched from CSS max-height transitions to conditional rendering.' },
-  { problem: 'Dynamic content issues', solution: 'A MutationObserver auto-fixes elements added after the initial render.' },
-]
+function Code({ children }: { children: ReactNode }) {
+  return <code className="rounded-[5px] bg-hb-muted px-1.5 py-0.5 font-hb-mono text-[0.86em] text-hb-ink">{children}</code>
+}
 
-const architecture = [
-  { layer: '1. CSS layer', file: 'safari-performance.css', note: 'GPU acceleration classes (.gpu-boost, .blur-fix) with translate3d and isolation.' },
-  { layer: '2. Runtime layer', file: 'safari.ts', note: 'Browser detection + MutationObserver to auto-fix dynamically rendered elements.' },
-  { layer: '3. Component layer', file: 'motion.tsx', note: 'Safari-safe Framer Motion wrappers with adjusted timing and GPU hints.' },
+const LAYERS = [
+  { title: 'Styles', detail: 'Fix classes for GPU layers, blur, accordions and scrolling.', meta: 'safari-performance.css' },
+  { title: 'Runtime', detail: 'Detects Safari and iOS, tags the page, and watches for new content.', meta: 'safari.ts' },
+  { title: 'Motion', detail: 'Framer Motion wrappers with Safari-safe timing.', meta: 'motion.tsx' },
 ]
 
 export default function LaunchKitCaseStudy() {
   return (
-    <CaseStudyShell>
-      <CaseHero
+    <PageShell>
+      <CaseHeader
+        kind="Open source tool"
         title="LaunchKit"
-        tagline="Legal document generator"
-        description="A free, premium legal document generator with a Spotify-inspired dark theme. Generate privacy policies, terms of service, and 13 other document types in under 60 seconds."
-        liveUrl="https://launchkit.highbee.dev"
-        tech={['Next.js 14', 'React 18', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Radix UI', 'PWA']}
-        stats={stats}
+        lead="A free legal document generator. Pick one of 31 documents, answer a short form, and take it away as Markdown or HTML. No account, no cost."
+        statuses={
+          <>
+            <Status tone="live">Live</Status>
+            <Status>Open source</Status>
+          </>
+        }
+        actions={
+          <>
+            <Button href="https://launchkit.highbee.dev" external>
+              Open LaunchKit
+            </Button>
+            <Button variant="secondary" href="https://github.com/highbee808/launchkit" external>
+              Read the code
+            </Button>
+          </>
+        }
+        facts={FACTS}
       />
 
-      <CaseSection index="01" label="Approach" title="Design" accent="philosophy">
-        <CaseGrid cols={2}>
-          {designPrinciples.map((p, i) => (
-            <FadeUp key={p.title} delay={i * 0.06}>
-              <CaseCard icon={p.icon} title={p.title} description={p.description} />
-            </FadeUp>
-          ))}
-        </CaseGrid>
-      </CaseSection>
+      <div className="hb-container mt-16 md:mt-24">
+        <Showcase>
+          <WebScreen
+            screen={LAUNCHKIT_SCREENS.home}
+            url="launchkit.highbee.dev"
+            sizes="(min-width: 1280px) 1040px, 92vw"
+            preload
+            className="mx-auto max-w-[1040px] rounded-b-none border-b-0"
+          />
+        </Showcase>
+      </div>
 
-      <CaseSection index="02" label="Features" title="Key" accent="capabilities">
-        <CaseGrid cols={3}>
-          {features.map((f, i) => (
-            <FadeUp key={f.title} delay={i * 0.05}>
-              <CaseCard icon={f.icon} title={f.title} description={f.description} />
-            </FadeUp>
-          ))}
-        </CaseGrid>
+      <CaseSection
+        index="01"
+        label="How it works"
+        title="Pick, fill in, download"
+        lead="Most founders need a privacy policy and terms before they can launch. LaunchKit writes them in a few minutes, for free."
+      >
+        <Points items={STEPS} />
+        <div className="hb-reveal mt-14 md:mt-20">
+          <WebScreen
+            screen={LAUNCHKIT_SCREENS.documents}
+            url="launchkit.highbee.dev/documents"
+            sizes="(min-width: 1280px) 1200px, 92vw"
+          />
+        </div>
       </CaseSection>
 
       <CaseSection
-        index="03"
-        label="Technical deep dive"
-        title="The Safari"
-        accent="challenge"
-        intro="During testing I found severe performance issues on Safari and iOS — animations stuttered, backdrop-blur flickered, and accordions broke. Here's how I fixed it."
+        index="02"
+        label="The Safari problem"
+        title="Smooth on iPhone too"
+        lead="Testing on iPhone showed stuttering animations, flickering blur and jumping accordions. The fixes became a small kit in three layers, switched on only for Safari and iOS, so other browsers run untouched."
       >
-        <CaseRows rows={safariChallenges} />
-        <FadeUp className="mt-10">
-          <div className="rounded-3xl border border-line p-6 md:p-10 bg-gradient-to-br from-brand/[0.08] to-transparent">
-            <h3 className="font-display text-xl font-semibold tracking-tight text-ink mb-8">
-              Three-part solution architecture
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {architecture.map((a) => (
-                <div key={a.layer}>
-                  <p className="text-brand text-sm font-medium mb-2">{a.layer}</p>
-                  <p className="font-mono text-xs text-ink/40 mb-2">{a.file}</p>
-                  <p className="text-sm text-ink/55 leading-relaxed">{a.note}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </FadeUp>
+        <Rows rows={SAFARI} />
+        <div className="mt-14 md:mt-20">
+          <p className="hb-label">The kit, in three layers</p>
+          <Points items={LAYERS} className="mt-6" />
+        </div>
       </CaseSection>
 
-      <CaseSection index="04" label="Results" title="The" accent="outcome">
-        <CaseOutcome
-          summary="A polished, production-grade legal document generator built in two weeks. The Safari work produced a reusable Performance Starter Kit that drops into any future project."
-          metrics={[
-            { value: '2wk', label: 'Build time' },
-            { value: '0', label: 'Safari bugs' },
-            { value: '15', label: 'Doc types' },
-            { value: 'Free', label: 'Cost' },
-          ]}
-        />
-      </CaseSection>
-
-      <CaseCTA
-        title="Need a custom web app?"
-        description="I build fast, polished web apps with attention to detail — cross-browser compatibility and mobile optimization included."
-        liveUrl="https://launchkit.highbee.dev"
-        liveLabel="View LaunchKit"
+      <NextCase
+        href="/projects/upvotely"
+        name="Upvotely"
+        summary="A feature voting board, built as a template that can ship open source or as a private download."
       />
-    </CaseStudyShell>
+    </PageShell>
   )
 }

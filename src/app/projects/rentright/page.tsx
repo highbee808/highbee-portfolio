@@ -1,129 +1,164 @@
-'use client'
+import type { Metadata } from 'next'
+import { Button, Status } from '@/components/ds/primitives'
+import { AppScreen, RENTRIGHT_APP, RENTRIGHT_WEB, RentRightAppIcon, WebScreen } from '@/components/ds/rentright'
+import { RentRightStory } from '@/components/ds/rentright-story'
+import { JourneyRail } from '@/components/ds/journey'
+import { RENTRIGHT_FACTS, RENTRIGHT_JOURNEY } from '@/components/ds/patterns'
+import { CaseHeader, CaseSection, NextCase, PageShell, Points, Rows, Showcase } from '@/components/ds/page-kit'
 
-import {
-  Users, Building2, Smartphone, Globe, FileText, Zap,
-  Receipt, CreditCard, MessageSquare, Link2, Bell, Home, Wrench, Lock,
-} from 'lucide-react'
-import {
-  CaseStudyShell,
-  CaseHero,
-  CaseSection,
-  CaseGrid,
-  CaseCard,
-  CasePanel,
-  CaseRows,
-  CaseOutcome,
-  CaseCTA,
-} from '@/components/case-study/case-study'
-import { FadeUp } from '@/components/ui/reveal'
+const TITLE = 'RentRight case study'
+const DESCRIPTION =
+  'RentRight is a shared rent record for Nigerian landlords and tenants, on the web and on iPhone. Highbee named, registered, designed, built and launched it.'
 
-const stats = [
-  { value: '500+', label: 'Beta users' },
-  { value: 'PWA', label: 'Installable' },
-  { value: 'Nigeria', label: 'Target market' },
-  { value: 'SSR', label: 'Fast loading' },
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: '/projects/rentright' },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: '/projects/rentright', type: 'article' },
+  twitter: { title: TITLE, description: DESCRIPTION },
+}
+
+const PROBLEMS = [
+  {
+    title: 'Proof gets lost',
+    detail: 'Bank alerts and chat messages are easy to lose, hard to search and easy to misread.',
+  },
+  {
+    title: 'Records sit apart',
+    detail: 'Payments, receipts and repairs end up in different places, away from the flat they belong to.',
+  },
+  {
+    title: 'Every talk starts over',
+    detail: 'With no history both sides trust, each conversation about rent starts from memory.',
+  },
 ]
 
-const features = [
-  { icon: Receipt, title: 'Digital Receipts', description: 'Generate and share via WhatsApp instantly.' },
-  { icon: CreditCard, title: 'Payment Tracking', description: 'Record, verify, and track all rent payments.' },
-  { icon: MessageSquare, title: 'In-App Messaging', description: 'Direct landlord-tenant communication.' },
-  { icon: Link2, title: 'Payment Links', description: 'Paystack integration for online collection.' },
-  { icon: Bell, title: 'SMS Reminders', description: 'Automated due-date reminders via Termii.' },
-  { icon: Home, title: 'Property Management', description: 'Manage properties, units, and tenants.' },
-  { icon: Wrench, title: 'Maintenance Requests', description: 'Submit and track maintenance issues.' },
-  { icon: Lock, title: 'Privacy Controls', description: 'Control what information is visible.' },
-  { icon: Smartphone, title: 'PWA Support', description: 'Works offline for Nigerian connectivity.' },
+const WHAT_WE_DID = [
+  { title: 'Name and brand', detail: 'The name, the mark and the type, used the same way on web, iPhone and the store listing.' },
+  { title: 'Company', detail: 'Registered as RentRight Africa Technology Ltd on 4 June 2026, RC 9592671.' },
+  { title: 'Product design', detail: 'One design for landlords and tenants, on the web and on iPhone, in light and dark.' },
+  { title: 'Web app', detail: 'rentright.live, built with Next.js, open to every landlord and tenant.' },
+  { title: 'iOS app', detail: 'Built with Expo on the same backend as the web app, and live on the App Store.' },
+  {
+    title: 'Backend and payments',
+    detail: 'Supabase for data and sign-in, and Paystack-ready payment links. Rent still goes straight to the landlord.',
+  },
+  { title: 'Launch', detail: 'The domain, the App Store listing and analytics, with Android next.' },
 ]
 
-const nigeria = [
-  { icon: Smartphone, title: 'Mobile-First', description: 'Optimized for mobile users.' },
-  { icon: Globe, title: 'Nigerian Green', description: 'Uses the #008751 brand color.' },
-  { icon: FileText, title: 'Naira Support', description: 'Proper ₦ rendering everywhere.' },
-  { icon: Zap, title: 'Offline-Ready', description: 'PWA for poor connectivity.' },
+// Same size shots, so the grid stays even: two landlord screens, then two tenant screens.
+const WEB_SCREENS = [
+  RENTRIGHT_WEB.overview,
+  RENTRIGHT_WEB.records,
+  RENTRIGHT_WEB.tenantPayments,
+  RENTRIGHT_WEB.tenantMaintenance,
 ]
-
-const challenges = [
-  { problem: 'Slow landing page load', solution: 'Converted to server components, extracting only interactive parts as client components.' },
-  { problem: 'Naira symbol rendering', solution: 'Added Noto Sans specifically for proper ₦ currency display across all devices.' },
-  { problem: 'Mobile navigation space', solution: 'Implemented role-specific bottom navigation for landlords vs tenants.' },
-]
+const APP_SCREENS = [RENTRIGHT_APP.home, RENTRIGHT_APP.units, RENTRIGHT_APP.unit, RENTRIGHT_APP.maintenance]
 
 export default function RentRightCaseStudy() {
   return (
-    <CaseStudyShell>
-      <CaseHero
+    <PageShell>
+      <CaseHeader
+        kind="Flagship · Our own company"
+        icon={<RentRightAppIcon size={72} />}
         title="RentRight"
-        tagline="Property rentals for Nigeria"
-        description="A mobile-first property management PWA that digitizes the landlord-tenant relationship in Nigeria — never argue about rent again."
-        liveUrl="https://rentrightng.vercel.app"
-        tech={['Next.js 16', 'TypeScript', 'Tailwind CSS v4', 'Supabase', 'Paystack', 'Termii SMS']}
-        stats={stats}
+        lead="A shared rent record for Nigerian landlords and tenants. Rent payments, receipts, repairs and messages stay tied to the right unit, so nobody has to dig through WhatsApp."
+        statuses={
+          <>
+            <Status tone="live">Live on web</Status>
+            <Status tone="live">Live on App Store</Status>
+            <Status tone="progress">Android next</Status>
+          </>
+        }
+        actions={
+          <>
+            <Button href="https://rentright.live" external>
+              Visit rentright.live
+            </Button>
+            <Button variant="secondary" href="https://apps.apple.com/app/id6803720232" external>
+              Get the iOS app
+            </Button>
+          </>
+        }
+        facts={RENTRIGHT_FACTS}
       />
 
-      <CaseSection index="01" label="Platform" title="Two-sided" accent="experience">
-        <CaseGrid cols={2}>
-          <FadeUp>
-            <CasePanel
-              icon={Building2}
-              title="Landlord"
-              subtitle="Dashboard"
-              items={['Revenue overview with stats', 'Properties management (CRUD)', 'Payment recording and history', 'Tenant management', 'Handle maintenance requests', 'SMS reminder settings']}
+      <div className="hb-container mt-16 md:mt-24">
+        <Showcase>
+          <div className="relative mx-auto max-w-[1040px] pb-0 lg:pr-[14%]">
+            <WebScreen
+              screen={RENTRIGHT_WEB.overview}
+              sizes="(min-width: 1280px) 900px, 90vw"
+              preload
+              className="rounded-b-none border-b-0"
             />
-          </FadeUp>
-          <FadeUp delay={0.1}>
-            <CasePanel
-              icon={Users}
-              title="Tenant"
-              subtitle="Dashboard"
-              items={['Rent status overview', 'Complete payment history', 'Submit maintenance requests', 'Track request status', 'Message landlord directly', 'Download receipts']}
-            />
-          </FadeUp>
-        </CaseGrid>
+            <div className="absolute bottom-8 right-0 hidden w-[22%] max-w-[230px] lg:block">
+              <AppScreen screen={RENTRIGHT_APP.home} width={230} />
+            </div>
+          </div>
+        </Showcase>
+      </div>
+
+      <CaseSection
+        index="01"
+        label="The problem"
+        title="Rent lived in WhatsApp"
+        lead="Landlords tracked rent through WhatsApp, bank alerts, notebooks and memory. When a payment was questioned, there was no record both sides could point to."
+      >
+        <Points items={PROBLEMS} />
       </CaseSection>
 
-      <CaseSection index="02" label="Features" title="Key" accent="capabilities">
-        <CaseGrid cols={3}>
-          {features.map((f, i) => (
-            <FadeUp key={f.title} delay={i * 0.04}>
-              <CaseCard icon={f.icon} title={f.title} description={f.description} />
-            </FadeUp>
+      <CaseSection
+        index="02"
+        label="The product"
+        title="One record for every unit"
+        lead="Landlord and tenant see the same history. Each payment, receipt, repair and message stays with the flat it belongs to."
+      >
+        <RentRightStory />
+      </CaseSection>
+
+      <CaseSection
+        index="03"
+        label="What we did"
+        title="Everything, from the name up"
+        lead="RentRight is the studio's own company, so we took it through every step we offer clients."
+      >
+        <Rows rows={WHAT_WE_DID} />
+      </CaseSection>
+
+      <CaseSection
+        index="04"
+        label="Screens"
+        title="Web and iPhone, light and dark"
+        lead="Real screens from the live product, captured on demo accounts. Switch the site theme to see the other mode."
+      >
+        <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+          {WEB_SCREENS.map((screen, i) => (
+            <figure key={screen.src} className="hb-reveal" style={{ transitionDelay: `${(i % 2) * 80}ms` }}>
+              <WebScreen screen={screen} sizes="(min-width: 768px) 45vw, 92vw" />
+              <figcaption className="hb-small mt-4 max-w-[52ch]">{screen.alt}</figcaption>
+            </figure>
           ))}
-        </CaseGrid>
-      </CaseSection>
-
-      <CaseSection index="03" label="Localization" title="Built for" accent="Nigeria">
-        <CaseGrid cols={3}>
-          {nigeria.map((n, i) => (
-            <FadeUp key={n.title} delay={i * 0.05}>
-              <CaseCard icon={n.icon} title={n.title} description={n.description} />
-            </FadeUp>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-6 rounded-hb-xl border border-hb-line bg-hb-muted p-6 sm:p-10 md:mt-8 lg:grid-cols-4 lg:gap-8">
+          {APP_SCREENS.map((screen, i) => (
+            <figure key={screen.src} className="hb-reveal" style={{ transitionDelay: `${i * 70}ms` }}>
+              <AppScreen screen={screen} width={240} className="mx-auto" />
+              <figcaption className="hb-small mx-auto mt-5 max-w-[30ch] text-center">{screen.alt}</figcaption>
+            </figure>
           ))}
-        </CaseGrid>
+        </div>
       </CaseSection>
 
-      <CaseSection index="04" label="Engineering" title="Problems" accent="solved">
-        <CaseRows rows={challenges} />
+      <CaseSection index="05" label="So far" title="Live, and still shipping">
+        <JourneyRail milestones={RENTRIGHT_JOURNEY} />
       </CaseSection>
 
-      <CaseSection index="05" label="Results" title="Key" accent="outcomes">
-        <CaseOutcome
-          summary="A production PWA digitizing rent for Nigerian landlords and tenants — receipts, reminders, and payments in one place, built for real-world connectivity."
-          metrics={[
-            { value: '500+', label: 'Beta users' },
-            { value: '2', label: 'User roles' },
-            { value: 'Offline', label: 'Capable' },
-            { value: '₦', label: 'Naira-native' },
-          ]}
-        />
-      </CaseSection>
-
-      <CaseCTA
-        title="Building for a real market?"
-        description="I build production apps for real users and real constraints — payments, messaging, offline support, and local needs."
-        liveUrl="https://rentrightng.vercel.app"
-        liveLabel="View RentRight"
+      <NextCase
+        href="/projects/launchkit"
+        name="LaunchKit"
+        summary="A free legal document generator with 31 document types, and the work it took to make it smooth on Safari."
       />
-    </CaseStudyShell>
+    </PageShell>
   )
 }

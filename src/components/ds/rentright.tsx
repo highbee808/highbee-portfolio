@@ -86,7 +86,7 @@ export const RENTRIGHT_WEB = {
 
 export const RENTRIGHT_APP = {
   home: {
-    src: `${DIR}/app-home.png`,
+    src: `${DIR}/app-home-light.png`,
     dark: `${DIR}/app-home-dark.png`,
     width: 1320,
     height: 2868,
@@ -95,6 +95,7 @@ export const RENTRIGHT_APP = {
   },
   unit: {
     src: `${DIR}/app-unit.png`,
+    dark: `${DIR}/app-unit-dark.png`,
     width: 1320,
     height: 2868,
     island: true,

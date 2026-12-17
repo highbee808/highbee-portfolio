@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Button, Period, SectionHeader } from '@/components/ds/primitives'
+import { Period, SectionHeader } from '@/components/ds/primitives'
 import { RevealObserver } from '@/components/ds/interactive'
 import { SiteHeader } from '@/components/ds/site-header'
 import {
@@ -8,7 +8,6 @@ import {
   Hero,
   OPEN_SOURCE,
   PACKAGES,
-  PostList,
   ProcessSteps,
   ProjectRow,
   ProofPoints,
@@ -16,11 +15,7 @@ import {
   SiteFooter,
   StartProject,
 } from '@/components/ds/patterns'
-import { getFeaturedPosts } from '@/lib/blog-store'
 import { SITE_URL, jsonLd } from '@/lib/seo'
-
-// Rendered per request so new blog posts show up straight away (Supabase at runtime)
-export const dynamic = 'force-dynamic'
 
 const TITLE = 'Highbee | Websites, web apps and mobile apps for founders'
 const DESCRIPTION =
@@ -63,10 +58,7 @@ const structuredData = [
   },
 ]
 
-export default async function Home() {
-  const posts = await getFeaturedPosts()
-  const startIndex = posts.length > 0 ? '06' : '05'
-
+export default function Home() {
   return (
     <div className="hb min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
@@ -152,33 +144,8 @@ export default async function Home() {
           </div>
         </section>
 
-        {posts.length > 0 && (
-          <section id="writing" className="scroll-mt-16 pt-[var(--hb-section)]">
-            <div className="hb-container">
-              <SectionHeader
-                index="05"
-                label="Writing"
-                title={
-                  <>
-                    From the blog
-                    <Period />
-                  </>
-                }
-              />
-              <div className="mt-16">
-                <PostList posts={posts} />
-              </div>
-              <div className="mt-8">
-                <Button variant="ghost" href="/blog">
-                  All posts
-                </Button>
-              </div>
-            </div>
-          </section>
-        )}
-
         <section id="start" className="scroll-mt-16 pb-8 pt-[var(--hb-section)]">
-          <StartProject index={startIndex} />
+          <StartProject index="05" />
         </section>
       </main>
 

@@ -38,22 +38,22 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: "Highbee | Local Business Automation & AI Integration",
+    default: "Highbee | Websites, web apps and mobile apps for founders",
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Ibrahim Lawal builds local business automations, AI-powered workflows, full-stack web applications, and rapid prototypes with Next.js, TypeScript, Supabase, and OpenAI.",
+    "Highbee is a product studio in Lagos, led by Ibrahim Lawal. We design and build the website, the mobile app and the system behind them, from idea to App Store.",
   keywords: [
     "Ibrahim Lawal",
     "Highbee",
     "full-stack developer Nigeria",
-    "local business automation",
-    "business automation services",
-    "AI integration specialist",
+    "product studio Lagos",
+    "web app development",
+    "mobile app development",
+    "Expo developer",
     "Next.js developer",
-    "OpenAI developer",
-    "TypeScript developer",
-    "web application developer",
+    "Supabase developer",
+    "RentRight",
   ],
   authors: [{ name: PERSON_NAME, url: SITE_URL }],
   creator: PERSON_NAME,
@@ -72,9 +72,9 @@ export const metadata: Metadata = {
     title: "Highbee",
   },
   openGraph: {
-    title: "Highbee | Local Business Automation & AI Integration",
+    title: "Highbee | Websites, web apps and mobile apps for founders",
     description:
-      "Local business automation, AI integration, full-stack development, and rapid prototyping by Ibrahim Lawal.",
+      "A product studio led by Ibrahim Lawal. Websites, mobile apps and the systems behind them, from idea to App Store.",
     url: SITE_URL,
     siteName: SITE_NAME,
     type: "website",
@@ -90,9 +90,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Highbee | Local Business Automation & AI Integration",
+    title: "Highbee | Websites, web apps and mobile apps for founders",
     description:
-      "Local business automations, AI-powered workflows, full-stack apps, and rapid prototypes by Ibrahim Lawal.",
+      "A product studio led by Ibrahim Lawal. Websites, mobile apps and the systems behind them, from idea to App Store.",
     images: [DEFAULT_OG_IMAGE],
   },
   robots: {
