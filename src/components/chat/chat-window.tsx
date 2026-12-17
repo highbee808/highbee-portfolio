@@ -235,13 +235,13 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 20 }}
         transition={{ type: 'tween', duration: 0.2 }}
-        className="fixed z-50 inset-0 md:inset-auto md:bottom-24 md:right-6 md:w-[380px] md:h-[550px] rounded-none md:rounded-2xl overflow-hidden flex flex-col bg-[#0d0d14] border-0 md:border md:border-white/10 shadow-2xl shadow-black/50"
+        className="fixed z-50 inset-0 md:inset-auto md:bottom-24 md:right-6 md:w-[380px] md:h-[550px] rounded-none md:rounded-2xl overflow-hidden flex flex-col bg-elevated border-0 md:border md:border-ink/10 shadow-2xl shadow-black/50"
       >
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-white/10 bg-gradient-to-r from-red-600/10 to-red-700/10">
+      <div className="flex items-center justify-between p-4 border-b border-ink/10 bg-gradient-to-r from-red-600/10 to-red-700/10">
         <div className="flex items-center gap-3">
           <div className="relative">
-            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-red-500/50">
+            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-brand/50">
               <Image
                 src="/images/profile-cartoon.png"
                 alt="Highbee"
@@ -250,18 +250,18 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
                 className="object-cover"
               />
             </div>
-            <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-[#0d0d14]" />
+            <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-elevated" />
           </div>
           <div>
-            <p className="font-semibold text-white text-sm">Highbee Agency</p>
-            <p className="text-xs text-white/50">AI Assistant</p>
+            <p className="font-semibold text-ink text-sm">Highbee Agency</p>
+            <p className="text-xs text-ink/50">AI Assistant</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {messages.length > 1 && (
             <button
               onClick={clearChat}
-              className="text-xs text-white/40 hover:text-white/60 transition-colors px-2 py-1"
+              className="text-xs text-ink/40 hover:text-ink/60 transition-colors px-2 py-1"
               title="Start new conversation"
             >
               New chat
@@ -269,7 +269,7 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
           )}
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors"
+            className="w-8 h-8 rounded-full bg-ink/5 hover:bg-ink/10 flex items-center justify-center text-ink/60 hover:text-ink transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -287,7 +287,7 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
 
         {isLoading && (
           <div className="flex gap-3">
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-red-500/50 flex-shrink-0">
+            <div className="w-8 h-8 rounded-full overflow-hidden border border-brand/50 flex-shrink-0">
               <Image
                 src="/images/profile-cartoon.png"
                 alt="Highbee"
@@ -296,11 +296,11 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
                 className="object-cover"
               />
             </div>
-            <div className="bg-white/10 rounded-2xl rounded-tl-md px-4 py-3">
+            <div className="bg-ink/10 rounded-2xl rounded-tl-md px-4 py-3">
               <div className="flex gap-1.5">
-                <span className="w-2 h-2 bg-white/40 rounded-full animate-bounce" />
-                <span className="w-2 h-2 bg-white/40 rounded-full animate-bounce [animation-delay:0.1s]" />
-                <span className="w-2 h-2 bg-white/40 rounded-full animate-bounce [animation-delay:0.2s]" />
+                <span className="w-2 h-2 bg-ink/40 rounded-full animate-bounce" />
+                <span className="w-2 h-2 bg-ink/40 rounded-full animate-bounce [animation-delay:0.1s]" />
+                <span className="w-2 h-2 bg-ink/40 rounded-full animate-bounce [animation-delay:0.2s]" />
               </div>
             </div>
           </div>
@@ -309,13 +309,13 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
         {/* Quick questions - show only if few messages */}
         {messages.length <= 2 && !isLoading && (
           <div className="pt-2 space-y-2">
-            <p className="text-xs text-white/40">Quick questions:</p>
+            <p className="text-xs text-ink/40">Quick questions:</p>
             <div className="flex flex-wrap gap-2">
               {QUICK_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   onClick={() => handleSend(q)}
-                  className="text-xs px-3 py-1.5 rounded-full bg-white/5 text-white/70 hover:bg-red-600/20 hover:text-red-200 transition-colors border border-white/10"
+                  className="text-xs px-3 py-1.5 rounded-full bg-ink/5 text-ink/70 hover:bg-red-600/20 hover:text-brand transition-colors border border-ink/10"
                 >
                   {q}
                 </button>
@@ -326,7 +326,7 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
       </div>
 
       {/* Input */}
-      <div className="p-4 border-t border-white/10">
+      <div className="p-4 border-t border-ink/10">
         <div className="flex gap-2">
           <input
             ref={inputRef}
@@ -335,7 +335,7 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
             onKeyDown={handleKeyDown}
             placeholder="Ask me anything..."
             disabled={isLoading}
-            className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base md:text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-red-500/50 disabled:opacity-50 transition-colors"
+            className="flex-1 bg-ink/5 border border-ink/10 rounded-xl px-4 py-3 text-base md:text-sm text-white placeholder:text-ink/30 focus:outline-none focus:border-brand/50 disabled:opacity-50 transition-colors"
             style={{ touchAction: 'manipulation' }}
           />
           <motion.button

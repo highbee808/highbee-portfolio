@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+/data/company-agent-discoveries.json
 
 # debug
 npm-debug.log*
@@ -42,3 +43,6 @@ next-env.d.ts
 
 .vercel
 .env*.local
+
+# local dev server logs
+next-dev*.log

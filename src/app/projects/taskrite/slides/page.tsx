@@ -52,7 +52,7 @@ export default function SlidesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0a0a0f]">
+    <main className="min-h-screen bg-canvas">
       {/* Background */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-[-10%] right-[-20%] w-[600px] h-[600px] rounded-full bg-red-600/10 blur-[150px]" />
@@ -64,7 +64,7 @@ export default function SlidesPage() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Link
             href="/projects/taskrite"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-white/10 text-white/70 hover:text-white hover:border-white/20 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-ink/10 text-ink/70 hover:text-ink hover:border-ink/20 transition-all"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Back to Case Study</span>
@@ -88,14 +88,14 @@ export default function SlidesPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/15 border border-red-500/30 mb-6">
-              <Linkedin className="w-4 h-4 text-red-400" />
-              <span className="text-sm text-red-400">LinkedIn Carousel</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/15 border border-brand/30 mb-6">
+              <Linkedin className="w-4 h-4 text-brand" />
+              <span className="text-sm text-brand">LinkedIn Carousel</span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold text-ink mb-4">
               TaskRite Case Study <span className="text-gradient">Slides</span>
             </h1>
-            <p className="text-white/60 max-w-xl mx-auto">
+            <p className="text-ink/60 max-w-xl mx-auto">
               9 professionally designed slides for LinkedIn carousels. Click to download individual slides or download all at once.
             </p>
           </motion.div>
@@ -117,9 +117,9 @@ export default function SlidesPage() {
                 variants={cardVariants}
                 className="group relative"
               >
-                <div className="glass rounded-2xl overflow-hidden border border-white/10 hover:border-white/20 transition-all">
+                <div className="glass rounded-2xl overflow-hidden border border-ink/10 hover:border-ink/20 transition-all">
                   {/* Slide Preview */}
-                  <div className="relative aspect-[1080/1350] bg-[#0a0a0f]">
+                  <div className="relative aspect-[1080/1350] bg-canvas">
                     <Image
                       src={`/projects/taskrite/slides/${slide.id}/opengraph-image`}
                       alt={`Slide ${slide.id}: ${slide.title}`}
@@ -132,23 +132,23 @@ export default function SlidesPage() {
                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
                       <button
                         onClick={() => downloadImage(slide.id, slide.title)}
-                        className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                        className="p-3 rounded-full bg-ink/10 hover:bg-ink/20 transition-colors"
                         title="Download"
                       >
-                        <Download className="w-5 h-5 text-white" />
+                        <Download className="w-5 h-5 text-ink" />
                       </button>
                       <button
                         onClick={() => copyToClipboard(
                           `${window.location.origin}/projects/taskrite/slides/${slide.id}/opengraph-image`,
                           slide.id
                         )}
-                        className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+                        className="p-3 rounded-full bg-ink/10 hover:bg-ink/20 transition-colors"
                         title="Copy URL"
                       >
                         {copiedId === slide.id ? (
                           <Check className="w-5 h-5 text-green-400" />
                         ) : (
-                          <Copy className="w-5 h-5 text-white" />
+                          <Copy className="w-5 h-5 text-ink" />
                         )}
                       </button>
                     </div>
@@ -157,12 +157,12 @@ export default function SlidesPage() {
                   {/* Slide Info */}
                   <div className="p-4 flex items-center justify-between">
                     <div>
-                      <span className="text-xs text-red-500 font-medium">
+                      <span className="text-xs text-brand font-medium">
                         Slide {slide.id}
                       </span>
-                      <h3 className="text-white font-medium">{slide.title}</h3>
+                      <h3 className="text-ink font-medium">{slide.title}</h3>
                     </div>
-                    <span className="text-xs text-white/40 bg-white/5 px-2 py-1 rounded">
+                    <span className="text-xs text-ink/40 bg-ink/5 px-2 py-1 rounded">
                       1080×1350
                     </span>
                   </div>
@@ -179,10 +179,10 @@ export default function SlidesPage() {
             className="mt-12 text-center"
           >
             <div className="glass rounded-3xl p-8 max-w-2xl mx-auto">
-              <h2 className="text-2xl font-bold text-white mb-4">
+              <h2 className="text-2xl font-bold text-ink mb-4">
                 Share on LinkedIn
               </h2>
-              <p className="text-white/60 mb-6">
+              <p className="text-ink/60 mb-6">
                 Download all slides and upload them as a carousel post to showcase your work.
               </p>
               <div className="flex flex-wrap justify-center gap-4">
@@ -200,7 +200,7 @@ export default function SlidesPage() {
                 </button>
                 <Link
                   href="/projects/taskrite/assets"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/5 text-white font-medium border border-white/10 hover:bg-white/10 transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink/5 text-white font-medium border border-ink/10 hover:bg-ink/10 transition-colors"
                 >
                   More Formats
                 </Link>

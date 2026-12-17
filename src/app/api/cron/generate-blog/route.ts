@@ -3,7 +3,7 @@ import { generateWithSEO, SEOGenerationReport } from '@/lib/blog-agent/seo-gener
 import { Category } from '@/lib/blog-agent/prompts'
 
 // Vercel cron jobs call this endpoint
-// Schedule: Every Monday at 9am UTC (configured in vercel.json)
+// Schedule: Monday, Wednesday, and Friday at 9am UTC (configured in vercel.json)
 export async function GET(req: NextRequest) {
   // Verify the request is from Vercel Cron
   const authHeader = req.headers.get('authorization')
@@ -26,12 +26,12 @@ export async function GET(req: NextRequest) {
     // Get query params for customization (optional)
     const { searchParams } = new URL(req.url)
     const categoryParam = searchParams.get('category') as Category | null
-    const autoPublish = searchParams.get('autoPublish') === 'true'
+    const autoPublish = searchParams.get('autoPublish') !== 'false'
     const skipQuality = searchParams.get('skipQuality') === 'true'
     const minScore = parseInt(searchParams.get('minScore') || '50', 10)
     const forceTopic = searchParams.get('topic') || undefined
 
-    console.log('[CRON] Starting SEO-powered blog generation...')
+    console.log(`[CRON] Starting SEO-powered blog generation... autoPublish=${autoPublish}`)
 
     // Use SEO-powered generation pipeline
     const report: SEOGenerationReport = await generateWithSEO({
@@ -60,8 +60,15 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'Blog post generated successfully',
+      message: report.result?.published
+        ? 'Blog post generated and published successfully'
+        : 'Blog post generated successfully and saved as draft',
       post: report.result,
+      automation: {
+        autoPublish,
+        skipQuality,
+        minScore,
+      },
       topicSelection: {
         reason: report.topicSelection.selectionReason,
         seoScore: report.topicSelection.selectedTopic?.overallScore,

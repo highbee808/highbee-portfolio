@@ -106,7 +106,7 @@ export default function AssetsPage() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#0a0a0f]">
+    <main className="min-h-screen bg-canvas">
       {/* Background */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-[-10%] right-[-20%] w-[600px] h-[600px] rounded-full bg-red-600/10 blur-[150px]" />
@@ -118,7 +118,7 @@ export default function AssetsPage() {
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Link
             href="/projects/taskrite"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-white/10 text-white/70 hover:text-white hover:border-white/20 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-ink/10 text-ink/70 hover:text-ink hover:border-ink/20 transition-all"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Back to Case Study</span>
@@ -129,7 +129,7 @@ export default function AssetsPage() {
               href={taskRiteData.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-white/10 text-white/70 hover:text-white hover:border-white/20 transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-ink/10 text-ink/70 hover:text-ink hover:border-ink/20 transition-all"
             >
               <ExternalLink className="w-4 h-4" />
               <span className="hidden sm:inline">Try TaskRite</span>
@@ -146,14 +146,14 @@ export default function AssetsPage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/15 border border-red-500/30 mb-6">
-              <Share2 className="w-4 h-4 text-red-400" />
-              <span className="text-sm text-red-400">Shareable Assets</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/15 border border-brand/30 mb-6">
+              <Share2 className="w-4 h-4 text-brand" />
+              <span className="text-sm text-brand">Shareable Assets</span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold text-ink mb-4">
               TaskRite <span className="text-gradient">Media Kit</span>
             </h1>
-            <p className="text-white/60 max-w-xl mx-auto">
+            <p className="text-ink/60 max-w-xl mx-auto">
               Professional assets for sharing the TaskRite case study on social media, client pitches, and presentations.
             </p>
           </motion.div>
@@ -175,31 +175,31 @@ export default function AssetsPage() {
                 variants={cardVariants}
                 className="group"
               >
-                <div className="glass rounded-3xl p-6 border border-white/10 hover:border-white/20 transition-all h-full">
+                <div className="glass rounded-3xl p-6 border border-ink/10 hover:border-ink/20 transition-all h-full">
                   <div className="flex items-start justify-between mb-4">
                     <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${category.color} flex items-center justify-center`}>
-                      <category.icon className="w-6 h-6 text-white" />
+                      <category.icon className="w-6 h-6 text-ink" />
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-white/40 bg-white/5 px-2 py-1 rounded">
+                      <span className="text-xs text-ink/40 bg-ink/5 px-2 py-1 rounded">
                         {category.dimensions}
                       </span>
                       {category.count > 1 && (
-                        <span className="text-xs text-white/40 bg-white/5 px-2 py-1 rounded">
+                        <span className="text-xs text-ink/40 bg-ink/5 px-2 py-1 rounded">
                           {category.count} files
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <h3 className="text-xl font-semibold text-white mb-2">{category.title}</h3>
-                  <p className="text-white/50 text-sm mb-6">{category.description}</p>
+                  <h3 className="text-xl font-semibold text-ink mb-2">{category.title}</h3>
+                  <p className="text-ink/50 text-sm mb-6">{category.description}</p>
 
                   <div className="flex flex-wrap gap-3">
                     {category.link && (
                       <Link
                         href={category.link}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 text-white/70 hover:text-white hover:bg-white/10 transition-colors text-sm"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ink/5 text-ink/70 hover:text-ink hover:bg-ink/10 transition-colors text-sm"
                       >
                         <ExternalLink className="w-4 h-4" />
                         View
@@ -219,7 +219,7 @@ export default function AssetsPage() {
                         </button>
                         <button
                           onClick={() => copyToClipboard(category.imageUrl!, category.id)}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 text-white/70 hover:text-white hover:bg-white/10 transition-colors text-sm"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ink/5 text-ink/70 hover:text-ink hover:bg-ink/10 transition-colors text-sm"
                         >
                           {copiedUrl === category.id ? (
                             <>
@@ -271,7 +271,7 @@ export default function AssetsPage() {
           >
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-px bg-gradient-to-r from-red-500 to-transparent" />
-              <span className="text-xs font-medium text-red-500 uppercase tracking-wider">
+              <span className="text-xs font-medium text-brand uppercase tracking-wider">
                 Quick Preview
               </span>
             </div>
@@ -281,7 +281,7 @@ export default function AssetsPage() {
               {slideContent.slice(0, 4).map((slide) => (
                 <div
                   key={slide.id}
-                  className="group relative aspect-[1080/1350] rounded-2xl overflow-hidden glass border border-white/10"
+                  className="group relative aspect-[1080/1350] rounded-2xl overflow-hidden glass border border-ink/10"
                 >
                   <Image
                     src={`/projects/taskrite/slides/${slide.id}/opengraph-image`}
@@ -292,8 +292,8 @@ export default function AssetsPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                     <div className="absolute bottom-4 left-4 right-4">
-                      <span className="text-xs text-red-400">Slide {slide.id}</span>
-                      <p className="text-white font-medium text-sm">{slide.title}</p>
+                      <span className="text-xs text-brand">Slide {slide.id}</span>
+                      <p className="text-ink font-medium text-sm">{slide.title}</p>
                     </div>
                   </div>
                 </div>
@@ -303,7 +303,7 @@ export default function AssetsPage() {
             <div className="mt-6 text-center">
               <Link
                 href="/projects/taskrite/slides"
-                className="inline-flex items-center gap-2 text-white/60 hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 text-ink/60 hover:text-ink transition-colors"
               >
                 View all 9 slides
                 <ArrowLeft className="w-4 h-4 rotate-180" />
@@ -322,14 +322,14 @@ export default function AssetsPage() {
             transition={{ delay: 0.4 }}
             className="glass rounded-3xl p-8"
           >
-            <h2 className="text-2xl font-bold text-white mb-6">How to Use</h2>
+            <h2 className="text-2xl font-bold text-ink mb-6">How to Use</h2>
             <div className="grid md:grid-cols-3 gap-6">
               <div>
                 <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center mb-3">
                   <Linkedin className="w-5 h-5 text-blue-400" />
                 </div>
-                <h3 className="font-medium text-white mb-2">LinkedIn Carousel</h3>
-                <p className="text-sm text-white/50">
+                <h3 className="font-medium text-ink mb-2">LinkedIn Carousel</h3>
+                <p className="text-sm text-ink/50">
                   Download all 9 slides and upload them as a document post. Add a compelling caption about your project.
                 </p>
               </div>
@@ -337,17 +337,17 @@ export default function AssetsPage() {
                 <div className="w-10 h-10 rounded-xl bg-sky-500/20 flex items-center justify-center mb-3">
                   <Twitter className="w-5 h-5 text-sky-400" />
                 </div>
-                <h3 className="font-medium text-white mb-2">Twitter/X</h3>
-                <p className="text-sm text-white/50">
+                <h3 className="font-medium text-ink mb-2">Twitter/X</h3>
+                <p className="text-sm text-ink/50">
                   Share the case study URL - the Twitter card image will automatically appear in your tweet preview.
                 </p>
               </div>
               <div>
                 <div className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center mb-3">
-                  <FileText className="w-5 h-5 text-red-400" />
+                  <FileText className="w-5 h-5 text-brand" />
                 </div>
-                <h3 className="font-medium text-white mb-2">Client Pitches</h3>
-                <p className="text-sm text-white/50">
+                <h3 className="font-medium text-ink mb-2">Client Pitches</h3>
+                <p className="text-sm text-ink/50">
                   Use the PDF version for professional presentations. Print or attach to proposals and portfolios.
                 </p>
               </div>

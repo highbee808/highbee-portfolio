@@ -22,9 +22,10 @@ export default async function Home() {
       alternateName: 'Highbee',
       url: SITE_URL,
       image: `${SITE_URL}/images/profile-cartoon.png`,
-      jobTitle: 'Full-Stack Developer and AI Integration Specialist',
+      jobTitle: 'Full-Stack Developer, AI Integration Specialist, and Automation Builder',
       knowsAbout: [
         'AI integration',
+        'Local business automation',
         'Next.js',
         'TypeScript',
         'Supabase',
@@ -47,6 +48,8 @@ export default async function Home() {
       },
       areaServed: 'Worldwide',
       serviceType: [
+        'Local Business Automation',
+        'Website and Social Media Systems',
         'AI Integration',
         'Full-Stack Development',
         'Rapid Prototyping',
@@ -62,7 +65,7 @@ export default async function Home() {
       name: 'Highbee',
       url: SITE_URL,
       description:
-        'Portfolio and services site for Ibrahim Lawal, a full-stack developer and AI integration specialist.',
+        'Portfolio and services site for Ibrahim Lawal, a full-stack developer, AI integration specialist, and local business automation builder.',
     },
   ]
 

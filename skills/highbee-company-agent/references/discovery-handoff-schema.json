@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://highbee.dev/schemas/discovery-handoff.json",
+  "title": "HighbeeDiscoveryHandoff",
+  "type": "object",
+  "required": ["handoffVersion", "businessContext", "clientAnswers", "agentAssessment", "nextActions"],
+  "properties": {
+    "handoffVersion": { "type": "string" },
+    "businessContext": {
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string" },
+        "businessType": { "type": "string" },
+        "location": { "type": "string" },
+        "serviceArea": { "type": "string" },
+        "currentState": { "type": "string" },
+        "desiredOutcome": { "type": "string" }
+      }
+    },
+    "clientAnswers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["groupId", "groupTitle", "questions"],
+        "properties": {
+          "groupId": { "type": "string" },
+          "groupTitle": { "type": "string" },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "answer"],
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" },
+                "answer": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "agentAssessment": {
+      "type": "object",
+      "properties": {
+        "summary": { "type": "string" },
+        "missingDecisions": { "type": "array", "items": { "type": "string" } },
+        "recommendedPackage": { "type": "string" },
+        "priceRange": { "type": "string" },
+        "timelineRange": { "type": "string" },
+        "risks": { "type": "array" },
+        "customQuoteRequired": { "type": "boolean" }
+      }
+    },
+    "nextActions": { "type": "array", "items": { "type": "string" } }
+  }
+}

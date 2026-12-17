@@ -17,6 +17,7 @@ import {
   FileEdit,
   Sparkles,
   RefreshCw,
+  Bot,
 } from 'lucide-react'
 import type { BlogPost } from '@/lib/blog-store'
 
@@ -34,6 +35,7 @@ const navItems = [
   { icon: FileText, label: 'Blog Posts', href: '/admin/blog' },
   { icon: PlusCircle, label: 'New Post', href: '/admin/blog/new' },
   { icon: Sparkles, label: 'AI Generate', href: '/admin/blog/generate' },
+  { icon: Bot, label: 'Company Agent', href: '/admin/company-agent' },
 ]
 
 export function AdminDashboard({ stats, recentPosts }: DashboardProps) {
@@ -162,7 +164,24 @@ export function AdminDashboard({ stats, recentPosts }: DashboardProps) {
             </div>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4 mb-8">
+              <Link href="/admin/company-agent">
+                <motion.div
+                  whileHover={{ y: -2 }}
+                  className="glass rounded-2xl p-6 cursor-pointer hover:border-red-500/30 transition-colors"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600 to-zinc-800 flex items-center justify-center">
+                      <Bot className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-white">Company Agent</h3>
+                      <p className="text-sm text-white/50">Review discovery handoffs</p>
+                    </div>
+                  </div>
+                </motion.div>
+              </Link>
+
               <Link href="/admin/blog/new">
                 <motion.div
                   whileHover={{ y: -2 }}

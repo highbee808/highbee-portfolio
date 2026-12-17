@@ -1,5 +1,35 @@
 -- Supabase Migration Script
--- Run this in Supabase SQL Editor after creating the blog_posts table
+-- Run this in Supabase SQL Editor for Highbee portfolio tables
+
+-- Company agent discovery submissions
+CREATE TABLE IF NOT EXISTS company_agent_discoveries (
+  id TEXT PRIMARY KEY,
+  brief_slug TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new',
+  source_url TEXT DEFAULT '',
+  client JSONB NOT NULL DEFAULT '{}'::jsonb,
+  project JSONB NOT NULL DEFAULT '{}'::jsonb,
+  answers JSONB NOT NULL DEFAULT '{}'::jsonb,
+  handoff_markdown TEXT NOT NULL DEFAULT '',
+  handoff JSONB NOT NULL DEFAULT '{}'::jsonb,
+  agent_task JSONB NOT NULL DEFAULT '{}'::jsonb,
+  pricing JSONB NOT NULL DEFAULT '{}'::jsonb,
+  scope JSONB NOT NULL DEFAULT '{}'::jsonb,
+  workflow_automation JSONB NOT NULL DEFAULT '{}'::jsonb,
+  social_operations JSONB NOT NULL DEFAULT '{}'::jsonb,
+  proposal JSONB NOT NULL DEFAULT '{}'::jsonb,
+  delivery_plan JSONB NOT NULL DEFAULT '{}'::jsonb,
+  qa_report JSONB NOT NULL DEFAULT '{}'::jsonb,
+  approval_state JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS company_agent_discoveries_created_at_idx
+  ON company_agent_discoveries (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS company_agent_discoveries_status_idx
+  ON company_agent_discoveries (status);
 
 -- First, create the table if it doesn't exist
 CREATE TABLE IF NOT EXISTS blog_posts (
@@ -62,7 +92,7 @@ true,
 '6 min read',
 'https://images.pexels.com/photos/5816307/pexels-photo-5816307.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
 E'Your side project has 1,247 GitHub stars, uses the latest React features, and has perfect TypeScript coverage. But when you mention it in interviews, you get polite nods and topic changes. Sound familiar?\n\nI''ve built plenty of \"impressive\" projects that went nowhere professionally. A real-time chat app that nobody used. A perfectly architected todo app (because the world needed another one). A blockchain voting system that solved problems nobody had.\n\nThen I started building different types of projects. Projects that led to freelance clients, job offers, and actual conversations with other developers. The difference wasn''t the tech stack—it was the approach.\n\n## Build Solutions, Not Showcases\n\nMost developers build projects to demonstrate technical skills. That''s backwards. The projects that help your career solve real problems for real people, even if the code isn''t perfect.\n\nLast year, I built a simple invoice generator for Nigerian freelancers. The code was straightforward—Next.js, a form, PDF generation. Nothing fancy. But it solved a specific pain point: most invoicing tools didn''t handle Nigerian tax requirements or support local payment methods.\n\nThat \"simple\" project led to three freelance contracts and a job interview where the CTO spent twenty minutes asking about the business decisions, not the technical implementation.\n\nThe lesson? Build something people actually want to use. Start with the problem, not the technology.\n\n## Practical Takeaways\n\n- Start with problems you actually have, not technologies you want to learn\n- Document your decision-making process as you build\n- Use boring, proven technology that companies recognize\n- Spend time on production concerns: error handling, security, performance\n- Write about what you learned, not just what you built\n- Choose projects that align with companies you want to work for\n- Make sure real people can actually use your project\n\nThe side projects that boost careers aren''t the most technically impressive ones. They''re the projects that show you can identify real problems, make thoughtful technical decisions, and build solutions that people actually use.\n\nWhat problem are you going to solve next?',
-false,
+true,
 false,
 '2026-01-08T11:20:59.854Z',
 '2026-01-08T11:23:26.277Z'),
@@ -77,7 +107,7 @@ false,
 '5 min read',
 'https://images.pexels.com/photos/12233685/pexels-photo-12233685.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
 E'I learned this the hard way when my client''s AI chat feature racked up $847 in OpenAI costs in a single weekend. The culprit? A seemingly innocent streaming implementation that was burning through tokens like a Formula 1 car burns through fuel.\n\nStreaming AI responses feels magical – users see words appearing in real-time, creating that smooth ChatGPT-like experience we''ve all grown to love. But behind that polished interface lies a costly reality that most developers don''t discover until they get their first eye-watering bill.\n\n## The Token Math That Doesn''t Add Up\n\nHere''s what I wish someone had told me: streaming doesn''t just send you the new tokens. Most implementations resend context with every chunk, and that context multiplies fast.\n\nThe math gets brutal quickly:\n- Non-streaming: ~4,000 total tokens processed\n- Streaming: ~53,000 total tokens processed\n- Cost difference: 13x more expensive\n\n## Smart Alternatives That Actually Work\n\nAfter getting burned by streaming costs, I''ve developed a few strategies that give users great UX without the price tag:\n\n**Option 1: Fake streaming with chunked display**\n\nThis costs exactly what a non-streaming request costs, but still gives users that satisfying progressive disclosure.\n\n**Option 2: Hybrid approach for long responses**\n\nI use non-streaming for responses under 200 tokens (most interactions), and only stream for longer generations where users actually benefit from seeing progress.\n\nThe AI gold rush has made it easy to ignore costs while chasing the latest UX trends. But as these tools become core to our products, understanding the economics becomes crucial. Sometimes the best user experience is simply one that doesn''t bankrupt your startup.\n\nHave you noticed streaming costs creeping up in your projects? I''m curious how others are balancing UX with the realities of token economics.',
-false,
+true,
 false,
 '2026-01-08T11:25:39.841Z',
 '2026-01-08T11:26:03.439Z'),
@@ -107,7 +137,7 @@ false,
 '6 min read',
 'https://images.pexels.com/photos/1148820/pexels-photo-1148820.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
 E'Everyone''s talking about React Server Components like they''re the solution to every performance problem. But after implementing them in several production apps, I''ve learned they''re more like a specialized tool than a universal upgrade.\n\nThe hype is real, but so are the gotchas. Server Components fundamentally change how React works, and that comes with trade-offs most tutorials don''t mention.\n\n## What Server Components Actually Solve\n\nServer Components tackle one specific problem: reducing JavaScript bundle size while maintaining the component-based development experience we love. They render on the server and send HTML to the client, but unlike traditional SSR, they can fetch data and render without any client-side JavaScript.\n\nHere''s the key insight I''ve discovered: **Server Components shine when you have data-heavy UI that doesn''t need interactivity**. Think product listings, blog content, or dashboard summaries.\n\n## When Server Components Make Sense\n\nAfter shipping several projects with Server Components, here are the scenarios where I reach for them:\n\n**Heavy Data Display Pages** - Dashboards, reports, or any page that shows lots of data but has minimal interactivity.\n\n**SEO-Critical Content** - Blog posts, product pages, or marketing content where you need perfect SEO and fast initial page loads.\n\n**Progressive Enhancement Scenarios** - When you want the page to work without JavaScript but enhance with client-side features.\n\n## When to Skip Server Components\n\n**Highly Interactive UIs** - If your component needs lots of state management, event handlers, or real-time updates, Client Components are simpler.\n\n**Third-Party Library Heavy** - Many popular React libraries aren''t Server Component compatible yet.\n\n**Small Applications** - If your entire app is under 100KB of JavaScript, the complexity of managing Server/Client boundaries might outweigh the bundle size benefits.\n\n## Making the Decision\n\nHere''s my framework for deciding when to use Server Components:\n\n- Start with Client Components for interactive features—they''re simpler and more predictable\n- Use Server Components for data-heavy, mostly static content\n- Consider the team—Server Components require everyone to understand the mental model\n- Measure actual impact—bundle size and performance improvements should be measurable\n- Plan the architecture—design your Server/Client boundaries upfront, don''t retrofit\n\nServer Components aren''t a silver bullet, but they''re a valuable tool when applied thoughtfully. The key is understanding they''re an optimization for specific use cases, not a wholesale replacement for how React works.\n\nWhat''s your experience been with Server Components? I''m curious if you''ve hit similar architectural challenges or found different patterns that work well.',
-false,
+true,
 false,
 '2026-01-08T12:56:35.690Z',
 '2026-01-08T12:56:35.690Z');

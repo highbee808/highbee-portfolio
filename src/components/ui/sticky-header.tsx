@@ -2,289 +2,231 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import Image from 'next/image'
 import Link from 'next/link'
-import { BadgeCheck } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import { ThemeToggle } from '@/components/theme/theme-toggle'
 
-const roles = ['Full-Stack Developer', 'AI Integration Specialist']
+const EASE = [0.22, 1, 0.36, 1] as const
 
 const menuLinks = [
-  { name: 'Projects', href: '#projects', isExternal: false },
-  { name: 'About', href: '#about', isExternal: false },
-  { name: 'Services', href: '#services', isExternal: false },
-  { name: 'Blog', href: '/blog', isExternal: true },
-  { name: 'Resume', href: '/resume', isExternal: true },
-  { name: 'Contact', href: '#contact', isExternal: false },
+  { name: 'Work', href: '#projects', index: '01', isExternal: false },
+  { name: 'About', href: '#about', index: '02', isExternal: false },
+  { name: 'Services', href: '#services', index: '03', isExternal: false },
+  { name: 'Blog', href: '/blog', index: '04', isExternal: true },
+  { name: 'Resume', href: '/resume', index: '05', isExternal: true },
+  { name: 'Contact', href: '#contact', index: '06', isExternal: false },
 ]
 
-export function StickyHeader() {
-  const [isVisible, setIsVisible] = useState(false)
-  const [roleIndex, setRoleIndex] = useState(0)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-
+function useLagosTime() {
+  const [time, setTime] = useState('')
   useEffect(() => {
-    const handleScroll = () => {
-      // Show header after scrolling past 80% of viewport height
-      const scrollThreshold = window.innerHeight * 0.8
-      setIsVisible(window.scrollY > scrollThreshold)
+    const update = () => {
+      setTime(
+        new Intl.DateTimeFormat('en-GB', {
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'Africa/Lagos',
+        }).format(new Date())
+      )
     }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll() // Check initial state
-
-    return () => window.removeEventListener('scroll', handleScroll)
+    update()
+    const id = setInterval(update, 30_000)
+    return () => clearInterval(id)
   }, [])
+  return time
+}
 
-  // Rotate through roles every 30 seconds
+export function StickyHeader() {
+  const [scrolled, setScrolled] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const pathname = usePathname()
+  const router = useRouter()
+  const time = useLagosTime()
+  const isHome = pathname === '/'
+
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % roles.length)
-    }, 30000)
-    return () => clearInterval(interval)
+    const handleScroll = () => setScrolled(window.scrollY > 24)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   // Body scroll lock when menu is open
   useEffect(() => {
-    if (isMenuOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
+    document.body.style.overflow = isMenuOpen ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
   }, [isMenuOpen])
 
-  const handleMenuLinkClick = (href: string, isExternal: boolean) => {
+  const goTo = (href: string, isExternal: boolean) => {
     setIsMenuOpen(false)
-    if (!isExternal) {
-      const element = document.querySelector(href)
-      if (element) {
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: 'smooth' })
-        }, 100)
-      }
+    if (isExternal) return
+    if (!isHome) {
+      router.push(`/${href}`)
+      return
     }
-  }
-
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.header
-          key="sticky-header"
-          initial={{ y: -100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -100, opacity: 0 }}
-          transition={{
-            type: 'spring',
-            stiffness: 260,
-            damping: 20,
-          }}
-          className="fixed top-0 left-0 right-0 z-50 px-4 py-3 pointer-events-none gpu-boost"
-        >
-          <div className="max-w-7xl mx-auto flex items-center justify-center md:justify-between">
-            {/* Left side - Identity pill */}
-            <motion.div
-              initial={{ scale: 0.9 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.1 }}
-              className="flex items-center gap-3 px-3 py-2 pr-5 rounded-full border border-white/10 pointer-events-auto hover:border-white/20 transition-colors duration-300 group backdrop-blur-2xl bg-black/40 blur-fix gpu-boost"
-            >
-              {/* Avatar with pulse ring */}
-              <div className="relative flex-shrink-0">
-                {/* Pulse ring */}
-                <div className="absolute inset-[-3px] rounded-full bg-gradient-to-br from-red-600 to-red-800 opacity-60 animate-pulse-ring" />
-
-                {/* Avatar container */}
-                <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-[#1a1a24] to-[#2a2a3a] border-2 border-[#0a0a0f] overflow-hidden">
-                  <Image
-                    src="/images/profile-cartoon.png"
-                    alt="Ibrahim Lawal"
-                    fill
-                    sizes="40px"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-
-              {/* Identity info - fixed width to prevent container resizing */}
-              <div className="flex flex-col w-[170px]">
-                <span className="text-red-500 font-semibold text-sm leading-tight tracking-tight flex items-center gap-1">
-                  Ibrahim Lawal
-                  <BadgeCheck className="w-4 h-4 text-emerald-500 fill-emerald-500/20" />
-                </span>
-                <div className="h-4 overflow-hidden">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={roleIndex}
-                      initial={{ y: 10, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -10, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
-                      className="text-white/50 text-xs font-mono block whitespace-nowrap"
-                    >
-                      {roles[roleIndex]}
-                      <span className="inline-block w-[2px] h-3 bg-red-500/70 ml-0.5 animate-cursor-blink" />
-                    </motion.span>
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              {/* Status indicator (desktop) - same size as mobile menu button */}
-              <div
-                className="hidden md:flex w-8 h-8 rounded-full bg-black border-2 border-red-500 ml-1 items-center justify-center"
-                title="Available for projects"
-              >
-                <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.5)]" />
-              </div>
-
-              {/* Mobile menu button - same size as desktop indicator */}
-              <button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="md:hidden w-8 h-8 rounded-full bg-white border-2 border-red-500 flex items-center justify-center ml-1 transition-transform active:scale-95"
-                aria-label="Toggle menu"
-              >
-                <div className="relative w-4 h-4 flex items-center justify-center">
-                  <motion.span
-                    animate={isMenuOpen ? { rotate: 45, y: 0 } : { rotate: 0, y: -3 }}
-                    className="absolute w-3.5 h-0.5 bg-black rounded-full"
-                    transition={{ duration: 0.2 }}
-                  />
-                  <motion.span
-                    animate={isMenuOpen ? { opacity: 0 } : { opacity: 1 }}
-                    className="absolute w-3.5 h-0.5 bg-black rounded-full"
-                    transition={{ duration: 0.2 }}
-                  />
-                  <motion.span
-                    animate={isMenuOpen ? { rotate: -45, y: 0 } : { rotate: 0, y: 3 }}
-                    className="absolute w-3.5 h-0.5 bg-black rounded-full"
-                    transition={{ duration: 0.2 }}
-                  />
-                </div>
-              </button>
-            </motion.div>
-
-            {/* Right side - Quick nav (optional, hidden on mobile) */}
-            <motion.nav
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="hidden md:flex items-center gap-2 pointer-events-auto"
-            >
-              <NavLink href="#projects">Projects</NavLink>
-              <NavLink href="#about">About</NavLink>
-              <NavLink href="#contact" primary>
-                Contact
-              </NavLink>
-            </motion.nav>
-          </div>
-        </motion.header>
-      )}
-
-      {/* Full-screen mobile menu overlay */}
-      {isMenuOpen && (
-        <motion.div
-          key="mobile-menu"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-40 bg-[#0a0a0f] md:hidden"
-        >
-          <div className="flex flex-col items-center justify-center min-h-screen px-6">
-            <motion.nav
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.15 }}
-              className="flex flex-col items-center gap-6"
-            >
-              {menuLinks.map((link, index) => (
-                <motion.div
-                  key={link.name}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 300,
-                    damping: 15,
-                    delay: index * 0.04,
-                  }}
-                >
-                  {link.isExternal ? (
-                    <Link
-                      href={link.href}
-                      onClick={() => setIsMenuOpen(false)}
-                      className="text-3xl font-bold text-white/80 hover:text-red-500 transition-colors"
-                    >
-                      {link.name}
-                    </Link>
-                  ) : (
-                    <button
-                      onClick={() => handleMenuLinkClick(link.href, link.isExternal)}
-                      className="text-3xl font-bold text-white/80 hover:text-red-500 transition-colors"
-                    >
-                      {link.name}
-                    </button>
-                  )}
-                </motion.div>
-              ))}
-            </motion.nav>
-
-            {/* Social/availability indicator */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="absolute bottom-12 flex items-center gap-2"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-sm text-white/50">Available for projects</span>
-            </motion.div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
-function NavLink({
-  href,
-  children,
-  primary = false,
-}: {
-  href: string
-  children: React.ReactNode
-  primary?: boolean
-}) {
-  const handleClick = (e: React.MouseEvent) => {
-    e.preventDefault()
     const element = document.querySelector(href)
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
+      setTimeout(() => element.scrollIntoView({ behavior: 'smooth' }), 100)
     }
   }
 
-  if (primary) {
-    return (
-      <motion.a
-        href={href}
-        onClick={handleClick}
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-red-600 to-red-700 rounded-full hover:shadow-lg hover:shadow-red-500/25 transition-shadow"
-      >
-        {children}
-      </motion.a>
-    )
-  }
-
   return (
-    <a
-      href={href}
-      onClick={handleClick}
-      className="px-4 py-2 text-sm font-medium text-white/60 hover:text-white/90 rounded-full hover:bg-white/5 transition-all"
-    >
-      {children}
-    </a>
+    <>
+      <motion.header
+        initial={{ y: -64, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.8, ease: EASE, delay: 0.2 }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+          scrolled && !isMenuOpen
+            ? 'backdrop-blur-xl bg-canvas/70 border-b border-line'
+            : 'border-b border-transparent'
+        }`}
+      >
+        <div className="max-w-[1600px] mx-auto px-5 md:px-10 h-16 flex items-center justify-between">
+          {/* Wordmark */}
+          <Link
+            href="/"
+            className="font-display font-bold tracking-tight text-ink text-lg leading-none group relative z-[61]"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            HIGHBEE
+            <span className="text-brand transition-transform inline-block group-hover:rotate-45 duration-300">
+              *
+            </span>
+          </Link>
+
+          {/* Center — location/time, desktop only */}
+          <div className="hidden lg:flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-ink/40">
+            <span>Lagos, NG</span>
+            <span className="w-1 h-1 rounded-full bg-brand" />
+            {time && <span suppressHydrationWarning>{time} WAT</span>}
+            <span className="w-1 h-1 rounded-full bg-brand" />
+            <span className="flex items-center gap-1.5 text-emerald-500">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Open to work
+            </span>
+          </div>
+
+          {/* Right — nav + toggles */}
+          <div className="flex items-center gap-1.5 md:gap-3">
+            <nav className="hidden md:flex items-center gap-1">
+              {menuLinks.slice(0, 3).map((link) => (
+                <button
+                  key={link.name}
+                  onClick={() => goTo(link.href, link.isExternal)}
+                  className="px-3 py-2 text-sm text-ink/60 hover:text-ink transition-colors link-underline"
+                >
+                  {link.name}
+                </button>
+              ))}
+              <button
+                onClick={() => goTo('#contact', false)}
+                className="ml-2 px-4 py-2 text-sm font-medium rounded-full bg-ink text-inverse hover:bg-brand hover:text-white transition-colors duration-300"
+              >
+                Let&apos;s talk
+              </button>
+            </nav>
+
+            <ThemeToggle />
+
+            {/* Menu button */}
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-label="Toggle menu"
+              aria-expanded={isMenuOpen}
+              className="relative z-[61] w-9 h-9 rounded-full border border-line flex flex-col items-center justify-center gap-[5px] hover:border-ink/40 transition-colors"
+            >
+              <motion.span
+                animate={isMenuOpen ? { rotate: 45, y: 3.5 } : { rotate: 0, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="w-4 h-px bg-ink"
+              />
+              <motion.span
+                animate={isMenuOpen ? { rotate: -45, y: -3.5 } : { rotate: 0, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="w-4 h-px bg-ink"
+              />
+            </button>
+          </div>
+        </div>
+      </motion.header>
+
+      {/* Full-screen menu overlay */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            key="menu-overlay"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="fixed inset-0 z-[55] bg-canvas"
+          >
+            <div className="h-full max-w-[1600px] mx-auto px-5 md:px-10 pt-28 pb-10 flex flex-col">
+              <nav className="flex-1 flex flex-col justify-center gap-1 md:gap-2">
+                {menuLinks.map((link, i) => (
+                  <div key={link.name} className="overflow-hidden">
+                    <motion.div
+                      initial={{ y: '110%' }}
+                      animate={{ y: 0 }}
+                      exit={{ y: '110%' }}
+                      transition={{ duration: 0.7, ease: EASE, delay: 0.15 + i * 0.06 }}
+                    >
+                      {link.isExternal ? (
+                        <Link
+                          href={link.href}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="group flex items-baseline gap-4 md:gap-6 w-fit"
+                        >
+                          <span className="font-mono text-xs text-brand">{link.index}</span>
+                          <span className="display text-[clamp(2.5rem,8vw,5.5rem)] text-ink/80 group-hover:text-ink group-hover:translate-x-3 transition-all duration-300 inline-block">
+                            {link.name}
+                          </span>
+                        </Link>
+                      ) : (
+                        <button
+                          onClick={() => goTo(link.href, link.isExternal)}
+                          className="group flex items-baseline gap-4 md:gap-6 w-fit text-left"
+                        >
+                          <span className="font-mono text-xs text-brand">{link.index}</span>
+                          <span className="display text-[clamp(2.5rem,8vw,5.5rem)] text-ink/80 group-hover:text-ink group-hover:translate-x-3 transition-all duration-300 inline-block">
+                            {link.name}
+                          </span>
+                        </button>
+                      )}
+                    </motion.div>
+                  </div>
+                ))}
+              </nav>
+
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ delay: 0.5, duration: 0.4 }}
+                className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-t border-line pt-6"
+              >
+                <div className="flex flex-col gap-1">
+                  <span className="eyebrow text-ink/40">Get in touch</span>
+                  <a
+                    href="mailto:hello@highbee.dev"
+                    className="text-ink text-lg link-underline w-fit"
+                  >
+                    hello@highbee.dev
+                  </a>
+                </div>
+                <div className="flex items-center gap-5 text-sm text-ink/50">
+                  <a href="https://github.com/highbee808" target="_blank" rel="noopener noreferrer" className="hover:text-ink transition-colors link-underline">GitHub</a>
+                  <a href="https://www.linkedin.com/in/highbee" target="_blank" rel="noopener noreferrer" className="hover:text-ink transition-colors link-underline">LinkedIn</a>
+                  <a href="https://x.com/Highbee_Realest" target="_blank" rel="noopener noreferrer" className="hover:text-ink transition-colors link-underline">Twitter</a>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
 }

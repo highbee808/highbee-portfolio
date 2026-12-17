@@ -80,7 +80,7 @@ export default function ResumePage() {
         }
       `}</style>
 
-      <main className="min-h-screen bg-[#0a0a0f]">
+      <main className="min-h-screen bg-canvas pt-20 md:pt-24">
         {/* Background - hidden on print */}
         <div className="fixed inset-0 pointer-events-none no-print">
           <div className="absolute top-[-10%] right-[-20%] w-[600px] h-[600px] rounded-full bg-red-600/10 blur-[150px]" />
@@ -92,7 +92,7 @@ export default function ResumePage() {
           <div className="max-w-4xl mx-auto flex items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-white/60 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 text-ink/60 hover:text-ink transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back Home</span>
@@ -115,12 +115,12 @@ export default function ResumePage() {
             className="max-w-4xl mx-auto"
           >
             {/* Header */}
-            <header className="glass rounded-3xl p-8 mb-6 print:bg-white/[0.03] print:rounded-2xl print-break">
+            <header className="rounded-3xl border border-line bg-card p-8 mb-6 print:bg-ink/[0.03] print:rounded-2xl print-break">
               <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
                 {/* Profile Image */}
                 <div className="relative">
                   <div className="absolute inset-[-4px] rounded-full bg-gradient-conic animate-spin-slow print:animate-none" />
-                  <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-[#0a0a0f]">
+                  <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-canvas">
                     <Image
                       src="/images/profile-cartoon.png"
                       alt="Ibrahim Lawal"
@@ -132,29 +132,29 @@ export default function ResumePage() {
 
                 {/* Name & Title */}
                 <div className="flex-grow">
-                  <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">
+                  <h1 className="display text-3xl md:text-5xl text-ink mb-2">
                     Ibrahim Lawal
                   </h1>
-                  <p className="text-xl text-red-500 font-medium mb-3">
+                  <p className="text-xl text-brand font-medium mb-3">
                     Full-Stack Developer & AI Integration Specialist
                   </p>
-                  <p className="text-white/60 max-w-xl">
+                  <p className="text-ink/60 max-w-xl">
                     Building AI-powered applications that solve real problems. Specializing in Next.js, TypeScript, and Claude AI integration.
                   </p>
                 </div>
 
                 {/* Contact Info */}
                 <div className="flex flex-col gap-2 text-sm">
-                  <a href="mailto:hello@highbee.dev" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors">
-                    <Mail className="w-4 h-4 text-red-500" />
+                  <a href="mailto:hello@highbee.dev" className="flex items-center gap-2 text-ink/60 hover:text-ink transition-colors">
+                    <Mail className="w-4 h-4 text-brand" />
                     hello@highbee.dev
                   </a>
-                  <a href="https://highbee.dev" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors">
-                    <Globe className="w-4 h-4 text-red-500" />
+                  <a href="https://highbee.dev" className="flex items-center gap-2 text-ink/60 hover:text-ink transition-colors">
+                    <Globe className="w-4 h-4 text-brand" />
                     highbee.dev
                   </a>
-                  <span className="flex items-center gap-2 text-white/60">
-                    <MapPin className="w-4 h-4 text-red-500" />
+                  <span className="flex items-center gap-2 text-ink/60">
+                    <MapPin className="w-4 h-4 text-brand" />
                     Nigeria
                   </span>
                 </div>
@@ -165,22 +165,22 @@ export default function ResumePage() {
               {/* Left Column - Skills */}
               <div className="md:col-span-1 space-y-6">
                 {/* Skills */}
-                <section className="glass rounded-3xl p-6 print:bg-white/[0.03] print:rounded-2xl print-break">
-                  <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <section className="rounded-3xl border border-line bg-card p-6 print:bg-ink/[0.03] print:rounded-2xl print-break">
+                  <h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
                     <div className="w-8 h-px bg-gradient-to-r from-red-500 to-transparent" />
                     Skills
                   </h2>
                   <div className="space-y-4">
                     {Object.entries(skills).map(([category, items]) => (
                       <div key={category}>
-                        <h3 className="text-xs font-medium text-red-500 uppercase tracking-wider mb-2">
+                        <h3 className="text-xs font-medium text-brand uppercase tracking-wider mb-2">
                           {category}
                         </h3>
                         <div className="flex flex-wrap gap-1.5">
                           {items.map((skill) => (
                             <span
                               key={skill}
-                              className="px-2.5 py-1 text-xs rounded-md bg-white/[0.05] text-white/70 border border-white/10"
+                              className="px-2.5 py-1 text-xs rounded-md bg-ink/[0.05] text-ink/70 border border-ink/10"
                             >
                               {skill}
                             </span>
@@ -192,24 +192,24 @@ export default function ResumePage() {
                 </section>
 
                 {/* Education */}
-                <section className="glass rounded-3xl p-6 print:bg-white/[0.03] print:rounded-2xl print-break">
-                  <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <section className="rounded-3xl border border-line bg-card p-6 print:bg-ink/[0.03] print:rounded-2xl print-break">
+                  <h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
                     <div className="w-8 h-px bg-gradient-to-r from-red-500 to-transparent" />
                     Education
                   </h2>
                   {education.map((edu) => (
                     <div key={edu.degree}>
-                      <h3 className="font-medium text-white">{edu.degree}</h3>
-                      <p className="text-sm text-white/50">{edu.institution}</p>
-                      <p className="text-xs text-red-500 mt-1">{edu.period}</p>
-                      <p className="text-xs text-white/40 mt-2">{edu.details}</p>
+                      <h3 className="font-medium text-ink">{edu.degree}</h3>
+                      <p className="text-sm text-ink/50">{edu.institution}</p>
+                      <p className="text-xs text-brand mt-1">{edu.period}</p>
+                      <p className="text-xs text-ink/40 mt-2">{edu.details}</p>
                     </div>
                   ))}
                 </section>
 
                 {/* Links */}
-                <section className="glass rounded-3xl p-6 print:bg-white/[0.03] print:rounded-2xl print-break">
-                  <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <section className="rounded-3xl border border-line bg-card p-6 print:bg-ink/[0.03] print:rounded-2xl print-break">
+                  <h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
                     <div className="w-8 h-px bg-gradient-to-r from-red-500 to-transparent" />
                     Links
                   </h2>
@@ -218,7 +218,7 @@ export default function ResumePage() {
                       href="https://github.com/highbee808"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 text-white/60 hover:text-white transition-colors"
+                      className="flex items-center gap-3 text-ink/60 hover:text-ink transition-colors"
                     >
                       <Github className="w-5 h-5" />
                       <span className="text-sm">github.com/highbee808</span>
@@ -227,7 +227,7 @@ export default function ResumePage() {
                       href="https://linkedin.com/in/highbee"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 text-white/60 hover:text-white transition-colors"
+                      className="flex items-center gap-3 text-ink/60 hover:text-ink transition-colors"
                     >
                       <Linkedin className="w-5 h-5" />
                       <span className="text-sm">linkedin.com/in/highbee</span>
@@ -239,8 +239,8 @@ export default function ResumePage() {
               {/* Right Column - Experience & Projects */}
               <div className="md:col-span-2 space-y-6">
                 {/* Experience */}
-                <section className="glass rounded-3xl p-6 print:bg-white/[0.03] print:rounded-2xl print-break">
-                  <h2 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                <section className="rounded-3xl border border-line bg-card p-6 print:bg-ink/[0.03] print:rounded-2xl print-break">
+                  <h2 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
                     <div className="w-8 h-px bg-gradient-to-r from-red-500 to-transparent" />
                     Experience
                   </h2>
@@ -248,17 +248,17 @@ export default function ResumePage() {
                     <div key={exp.title} className="mb-6 last:mb-0">
                       <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
                         <div>
-                          <h3 className="font-semibold text-white">{exp.title}</h3>
-                          <p className="text-sm text-red-500">{exp.company}</p>
+                          <h3 className="font-semibold text-ink">{exp.title}</h3>
+                          <p className="text-sm text-brand">{exp.company}</p>
                         </div>
-                        <span className="text-xs text-white/40 bg-white/[0.05] px-3 py-1 rounded-full">
+                        <span className="text-xs text-ink/40 bg-ink/[0.05] px-3 py-1 rounded-full">
                           {exp.period}
                         </span>
                       </div>
-                      <p className="text-sm text-white/60 mb-3">{exp.description}</p>
+                      <p className="text-sm text-ink/60 mb-3">{exp.description}</p>
                       <ul className="space-y-1.5">
                         {exp.highlights.map((highlight, i) => (
-                          <li key={i} className="text-sm text-white/50 flex items-start gap-2">
+                          <li key={i} className="text-sm text-ink/50 flex items-start gap-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-red-500 mt-1.5 flex-shrink-0" />
                             {highlight}
                           </li>
@@ -269,32 +269,32 @@ export default function ResumePage() {
                 </section>
 
                 {/* Projects */}
-                <section className="glass rounded-3xl p-6 print:bg-white/[0.03] print:rounded-2xl print-break">
-                  <h2 className="text-lg font-semibold text-white mb-6 flex items-center gap-2">
+                <section className="rounded-3xl border border-line bg-card p-6 print:bg-ink/[0.03] print:rounded-2xl print-break">
+                  <h2 className="text-lg font-semibold text-ink mb-6 flex items-center gap-2">
                     <div className="w-8 h-px bg-gradient-to-r from-red-500 to-transparent" />
                     Featured Projects
                   </h2>
                   <div className="space-y-6">
                     {projects.map((project) => (
-                      <div key={project.name} className="p-4 rounded-xl bg-white/[0.02] border border-white/10">
+                      <div key={project.name} className="p-4 rounded-xl bg-ink/[0.02] border border-ink/10">
                         <div className="flex items-start justify-between gap-4 mb-2">
-                          <h3 className="font-semibold text-white">{project.name}</h3>
+                          <h3 className="font-semibold text-ink">{project.name}</h3>
                           <a
                             href={project.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-red-500 hover:text-red-400 transition-colors"
+                            className="text-brand hover:text-brand transition-colors"
                           >
                             <ExternalLink className="w-4 h-4" />
                           </a>
                         </div>
-                        <p className="text-sm text-white/60 mb-3">{project.description}</p>
-                        <p className="text-xs text-white/40 mb-3">{project.metrics}</p>
+                        <p className="text-sm text-ink/60 mb-3">{project.description}</p>
+                        <p className="text-xs text-ink/40 mb-3">{project.metrics}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {project.tech.map((t) => (
                             <span
                               key={t}
-                              className="px-2 py-0.5 text-[10px] rounded bg-red-500/10 text-red-400 border border-red-500/20"
+                              className="px-2 py-0.5 text-[10px] rounded bg-red-500/10 text-brand border border-brand/20"
                             >
                               {t}
                             </span>
@@ -306,23 +306,23 @@ export default function ResumePage() {
                 </section>
 
                 {/* Services offered */}
-                <section className="glass rounded-3xl p-6 print:bg-white/[0.03] print:rounded-2xl print-break">
-                  <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <section className="rounded-3xl border border-line bg-card p-6 print:bg-ink/[0.03] print:rounded-2xl print-break">
+                  <h2 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
                     <div className="w-8 h-px bg-gradient-to-r from-red-500 to-transparent" />
                     Services
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div className="text-center p-4 rounded-xl bg-white/[0.02]">
-                      <p className="text-2xl font-bold text-red-500 mb-1">AI</p>
-                      <p className="text-xs text-white/50">Integration</p>
+                    <div className="text-center p-4 rounded-xl bg-ink/[0.02]">
+                      <p className="text-2xl font-bold text-brand mb-1">AI</p>
+                      <p className="text-xs text-ink/50">Integration</p>
                     </div>
-                    <div className="text-center p-4 rounded-xl bg-white/[0.02]">
-                      <p className="text-2xl font-bold text-red-500 mb-1">Full-Stack</p>
-                      <p className="text-xs text-white/50">Development</p>
+                    <div className="text-center p-4 rounded-xl bg-ink/[0.02]">
+                      <p className="text-2xl font-bold text-brand mb-1">Full-Stack</p>
+                      <p className="text-xs text-ink/50">Development</p>
                     </div>
-                    <div className="text-center p-4 rounded-xl bg-white/[0.02]">
-                      <p className="text-2xl font-bold text-red-500 mb-1">Rapid</p>
-                      <p className="text-xs text-white/50">Prototyping</p>
+                    <div className="text-center p-4 rounded-xl bg-ink/[0.02]">
+                      <p className="text-2xl font-bold text-brand mb-1">Rapid</p>
+                      <p className="text-xs text-ink/50">Prototyping</p>
                     </div>
                   </div>
                 </section>
@@ -330,7 +330,7 @@ export default function ResumePage() {
             </div>
 
             {/* Footer */}
-            <footer className="mt-8 text-center text-xs text-white/30 print-break">
+            <footer className="mt-8 text-center text-xs text-ink/30 print-break">
               <p>Generated from highbee.dev • Available for new projects</p>
             </footer>
           </motion.div>

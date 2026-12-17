@@ -1,34 +1,85 @@
 @import '../styles/safari-performance.css';
 @import "tailwindcss";
 
-:root {
-  /* Dark theme base */
-  --background: #0a0a0f;
-  --foreground: #f8fafc;
-  --card: rgba(255, 255, 255, 0.03);
-  --card-foreground: #f8fafc;
-  --border: rgba(255, 255, 255, 0.08);
-  --muted: rgba(255, 255, 255, 0.5);
+/* ===========================================
+   HIGHBEE — Editorial Design System
+   Dark-first, light theme via [data-theme="light"]
+   =========================================== */
 
-  /* Dark & Red palette - sophisticated, bold, distinctive */
-  --primary: #dc2626;
-  --primary-glow: rgba(220, 38, 38, 0.2);
-  --secondary: #991b1b;
+:root {
+  /* Core surfaces — dark (default) */
+  --bg: #0a0a0b;
+  --bg-elevated: #111113;
+  --fg: #f4f2ee;
+  --card: rgba(255, 255, 255, 0.03);
+  --card-foreground: #f4f2ee;
+  --border: rgba(255, 255, 255, 0.1);
+  --muted: rgba(244, 242, 238, 0.5);
+
+  /* Refined red */
+  --primary: #ff453a;
+  --primary-strong: #e5332a;
+  --primary-glow: rgba(255, 69, 58, 0.18);
+  --secondary: #b3261e;
   --accent: #7f1d1d;
 
-  /* Gradient colors - red to dark */
-  --gradient-1: #dc2626;
-  --gradient-2: #b91c1c;
+  --gradient-1: #ff453a;
+  --gradient-2: #d92d20;
   --gradient-3: #991b1b;
 
   /* Status */
   --success: #10b981;
   --error: #ef4444;
+
+  /* Legacy aliases */
+  --background: var(--bg);
+  --foreground: var(--fg);
+
+  /* Editorial helpers */
+  --grain-opacity: 0.035;
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-fallback: rgba(14, 14, 16, 0.85);
+}
+
+html[data-theme='light'] {
+  --bg: #f5f3ef;
+  --bg-elevated: #ffffff;
+  --fg: #131211;
+  --card: rgba(19, 18, 17, 0.03);
+  --card-foreground: #131211;
+  --border: rgba(19, 18, 17, 0.12);
+  --muted: rgba(19, 18, 17, 0.55);
+
+  --primary: #c81e1e;
+  --primary-strong: #a51212;
+  --primary-glow: rgba(200, 30, 30, 0.12);
+  --secondary: #991b1b;
+  --accent: #7f1d1d;
+
+  --gradient-1: #c81e1e;
+  --gradient-2: #a51212;
+  --gradient-3: #7f1d1d;
+
+  --grain-opacity: 0.05;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(19, 18, 17, 0.1);
+  --glass-fallback: rgba(255, 255, 255, 0.92);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* Semantic colors — use these in components */
+  --color-canvas: var(--bg);
+  --color-inverse: var(--bg);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--fg);
+  --color-line: var(--border);
+  --color-brand: var(--primary);
+  --color-brand-strong: var(--primary-strong);
+
+  /* Legacy mappings */
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
   --color-card: var(--card);
   --color-border: var(--border);
   --color-muted: var(--muted);
@@ -37,6 +88,7 @@
   --color-accent: var(--accent);
   --color-success: var(--success);
   --color-error: var(--error);
+
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);
   --font-serif: var(--font-instrument-serif);
@@ -47,31 +99,146 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans), system-ui, sans-serif;
+  transition: background-color 0.45s ease, color 0.45s ease;
 }
 
-/* Glassmorphism utilities - optimized for performance */
+/* ===========================================
+   Editorial typography
+   =========================================== */
+.display {
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.display-xl {
+  font-size: clamp(3rem, 11vw, 9.5rem);
+}
+
+.display-lg {
+  font-size: clamp(2.5rem, 7.5vw, 6rem);
+}
+
+.display-md {
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+.serif-accent {
+  font-family: var(--font-instrument-serif), serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Outlined display text */
+.text-outline {
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--fg) 45%, transparent);
+  color: transparent;
+}
+
+/* ===========================================
+   Grain + texture
+   =========================================== */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+html.is-safari .grain::after,
+html.is-ios .grain::after {
+  display: none;
+}
+
+/* ===========================================
+   Marquee
+   =========================================== */
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll var(--marquee-duration, 30s) linear infinite;
+}
+
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* ===========================================
+   Links / interactions
+   =========================================== */
+.link-underline {
+  position: relative;
+}
+
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ===========================================
+   Glassmorphism — theme aware
+   =========================================== */
 .glass {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--glass-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--glass-border);
   will-change: transform;
   transform: translateZ(0);
 }
 
 .glass-strong {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--glass-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--glass-border);
   will-change: transform;
   transform: translateZ(0);
 }
 
-/* Animated gradient background - red shimmer */
+/* Animated gradient background */
 .animated-gradient {
   background: linear-gradient(
     -45deg,
@@ -116,35 +283,46 @@ body {
 }
 
 .chat-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: color-mix(in oklab, var(--fg) 15%, transparent);
   border-radius: 9999px;
 }
 
 .chat-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: color-mix(in oklab, var(--fg) 25%, transparent);
 }
 
-/* Text gradient utility - white to grey */
+/* Text gradient utility — theme aware */
 .text-gradient {
-  background: linear-gradient(135deg, #ffffff, #a1a1aa);
+  background: linear-gradient(
+    135deg,
+    var(--fg),
+    color-mix(in oklab, var(--fg) 55%, transparent)
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Glow effects - subtle red glow */
+.text-gradient-brand {
+  background: linear-gradient(135deg, var(--gradient-1), var(--gradient-3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glow effects */
 .glow-primary {
-  box-shadow: 0 0 40px rgba(220, 38, 38, 0.2);
+  box-shadow: 0 0 30px var(--primary-glow);
 }
 
 .glow-secondary {
-  box-shadow: 0 0 30px rgba(153, 27, 27, 0.2);
+  box-shadow: 0 0 20px var(--primary-glow);
 }
 
 /* Selection styling */
 ::selection {
-  background: rgba(220, 38, 38, 0.3);
-  color: white;
+  background: var(--primary);
+  color: #ffffff;
 }
 
 /* Sticky header animations */
@@ -184,7 +362,7 @@ body {
 
 /* Conic gradient for spinning ring effect */
 .bg-gradient-conic {
-  background: conic-gradient(from 0deg, #dc2626, #7f1d1d, #dc2626);
+  background: conic-gradient(from 0deg, var(--gradient-1), var(--gradient-3), var(--gradient-1));
 }
 
 /* Animated gradient border shift for featured cards */
@@ -199,57 +377,24 @@ body {
 
 /* ===========================================
    Performance modes
-   Safari/iOS and touch devices get lighter paint work.
    =========================================== */
 
-/* Reduced glow on desktop */
-.glow-primary {
-  box-shadow: 0 0 30px rgba(220, 38, 38, 0.15);
-}
-
-.glow-secondary {
-  box-shadow: 0 0 20px rgba(153, 27, 27, 0.15);
-}
-
-/* Reduced glass blur on desktop */
-.glass {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.glass-strong {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Reduced ambient glow blurs on desktop */
 [class*="blur-["] {
   opacity: 0.85;
 }
 
-/* Safari/iOS: disable browser-expensive blur, pulse, and repaint effects */
 html.is-safari .glow-primary,
-html.is-ios .glow-primary {
-  box-shadow: 0 0 18px rgba(220, 38, 38, 0.12);
-}
-
+html.is-ios .glow-primary,
 html.is-safari .glow-secondary,
 html.is-ios .glow-secondary {
-  box-shadow: 0 0 14px rgba(153, 27, 27, 0.12);
+  box-shadow: 0 0 14px var(--primary-glow);
 }
 
 html.is-safari .glass,
-html.is-ios .glass {
-  background: rgba(12, 12, 18, 0.82);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  transform: none;
-  will-change: auto;
-}
-
+html.is-ios .glass,
 html.is-safari .glass-strong,
 html.is-ios .glass-strong {
-  background: rgba(12, 12, 18, 0.9);
+  background: var(--glass-fallback);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   transform: none;
@@ -303,7 +448,7 @@ html.is-ios .backdrop-blur-2xl {
 
   .glass,
   .glass-strong {
-    background: rgba(12, 12, 18, 0.84);
+    background: var(--glass-fallback);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     transform: none;

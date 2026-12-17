@@ -17,7 +17,8 @@ export function ShimmerText({
     <motion.span
       className={`inline-block bg-clip-text text-transparent ${className}`}
       style={{
-        backgroundImage: 'linear-gradient(90deg, #ffffff 0%, #a1a1aa 25%, #ffffff 50%, #a1a1aa 75%, #ffffff 100%)',
+        backgroundImage:
+          'linear-gradient(90deg, var(--fg) 0%, color-mix(in oklab, var(--fg) 50%, transparent) 25%, var(--fg) 50%, color-mix(in oklab, var(--fg) 50%, transparent) 75%, var(--fg) 100%)',
         backgroundSize: '200% 100%',
       }}
       animate={{

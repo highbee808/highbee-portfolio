@@ -12,6 +12,8 @@ export type ServicePage = {
   price: string
   timeline: string
   audience: string
+  primaryCta?: string
+  primaryCtaHref?: string
   outcomes: string[]
   process: { title: string; description: string }[]
   proof: { metric: string; label: string }[]
@@ -80,7 +82,76 @@ export const servicePages: ServicePage[] = [
           'Yes. The implementation includes prompt structure, response constraints, fallback behavior, and practical checks for the user flow.',
       },
     ],
-    related: ['claude-ai-integration', 'mvp-development', 'nextjs-developer-nigeria'],
+    related: [
+      'local-business-automation',
+      'claude-ai-integration',
+      'mvp-development',
+      'nextjs-developer-nigeria',
+    ],
+  },
+  {
+    slug: 'local-business-automation',
+    title: 'Local Business Automation Services',
+    shortTitle: 'Automation',
+    metaTitle: 'Local Business Automation Services',
+    description:
+      'Local business automation services for lead capture, quote requests, booking reminders, payment follow-ups, review requests, and practical workflow systems.',
+    eyebrow: 'Local business automation',
+    hero: 'Automate the follow-up work that makes local businesses lose time and leads.',
+    intro:
+      'I help local businesses turn scattered WhatsApp messages, forms, spreadsheets, bookings, payments, and follow-ups into simple automated workflows that keep enquiries moving without adding more admin work.',
+    price: 'Starting at $300',
+    timeline: 'Typical delivery: 2-10 days',
+    audience:
+      'Best for local businesses that already get enquiries manually and need cleaner lead tracking, faster replies, booking reminders, quote workflows, or payment follow-ups.',
+    primaryCta: 'Start automation discovery',
+    primaryCtaHref: '/discovery/local-business-automation',
+    outcomes: [
+      'Lead capture workflows that notify the right person and save every enquiry',
+      'Quote, order, booking, payment, or testimonial follow-up automations',
+      'Connections between website forms, email, Google Drive or Sheets, calendars, Supabase, Paystack, and OpenAI where useful',
+      'A clear owner handoff so the business understands how the automation works',
+    ],
+    process: [
+      {
+        title: 'Map the manual workflow',
+        description:
+          'We document what currently happens from enquiry to sale, delivery, review, or repeat purchase so the automation supports the real business process.',
+      },
+      {
+        title: 'Build the smallest useful automation',
+        description:
+          'I connect the right forms, notifications, records, reminders, and AI steps without overcomplicating the system.',
+      },
+      {
+        title: 'Test and hand off',
+        description:
+          'We test realistic enquiries, missed-field cases, payment or booking edge cases, and fallback behavior before handing it over.',
+      },
+    ],
+    proof: [
+      { metric: '2-10', label: 'Day automation window' },
+      { metric: '48h', label: 'Proposal turnaround' },
+      { metric: 'OpenAI', label: 'Smart workflow support' },
+    ],
+    faqs: [
+      {
+        question: 'What can a local business automate first?',
+        answer:
+          'The best first automations are usually lead capture, quote requests, booking reminders, payment follow-ups, customer review requests, and internal notifications.',
+      },
+      {
+        question: 'Do I need a new website before automating?',
+        answer:
+          'No. If your current tools are usable, I can automate parts of your existing process. If the website is the bottleneck, I can bundle the automation with a better enquiry or ordering flow.',
+      },
+      {
+        question: 'Can automation work with WhatsApp?',
+        answer:
+          'Yes, but the exact setup depends on whether the business needs simple WhatsApp links, structured intake before WhatsApp, or a deeper WhatsApp API workflow. I scope that before quoting.',
+      },
+    ],
+    related: ['ai-integration', 'nextjs-developer-nigeria', 'mvp-development'],
   },
   {
     slug: 'claude-ai-integration',
@@ -142,7 +213,12 @@ export const servicePages: ServicePage[] = [
           'I scope context carefully, keep prompts lean, add token limits, and design the workflow so expensive calls only happen when useful.',
       },
     ],
-    related: ['ai-integration', 'mvp-development', 'nextjs-developer-nigeria'],
+    related: [
+      'ai-integration',
+      'local-business-automation',
+      'mvp-development',
+      'nextjs-developer-nigeria',
+    ],
   },
   {
     slug: 'nextjs-developer-nigeria',
@@ -204,7 +280,12 @@ export const servicePages: ServicePage[] = [
           'Yes. I can audit, refactor, add features, improve SEO, and fix performance or deployment issues in an existing codebase.',
       },
     ],
-    related: ['mvp-development', 'ai-integration', 'claude-ai-integration'],
+    related: [
+      'local-business-automation',
+      'mvp-development',
+      'ai-integration',
+      'claude-ai-integration',
+    ],
   },
   {
     slug: 'mvp-development',
@@ -266,7 +347,12 @@ export const servicePages: ServicePage[] = [
           'No. I can work from a product brief, rough sketches, examples, or a call. If designs already exist, I can build from them.',
       },
     ],
-    related: ['nextjs-developer-nigeria', 'ai-integration', 'claude-ai-integration'],
+    related: [
+      'local-business-automation',
+      'nextjs-developer-nigeria',
+      'ai-integration',
+      'claude-ai-integration',
+    ],
   },
 ]
 

@@ -1,294 +1,184 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
-import { Bot, Code, Rocket, ArrowRight, Check, MessageSquare, ShieldCheck } from 'lucide-react'
-import { SafeMotionDiv } from '@/lib/motion'
-import { ShimmerText } from '@/components/ui/shimmer-text'
+import { ArrowUpRight, ArrowRight } from 'lucide-react'
+import { SectionHeader, FadeUp, LineReveal } from '@/components/ui/reveal'
+
+const EASE = [0.22, 1, 0.36, 1] as const
 
 const services = [
   {
-    id: 'ai',
-    icon: Bot,
+    id: '01',
+    title: 'Business Automation',
+    price: 'from $300',
+    description:
+      'Lead capture, follow-up flows, booking & payment reminders. Google Drive, Sheets, calendar and email workflows that run themselves.',
+    tags: ['Lead capture', 'Follow-ups', 'Workflows'],
+    href: '/services/local-business-automation',
+  },
+  {
+    id: '02',
     title: 'AI Integration',
-    price: '$500',
-    features: [
-      'Claude AI & ChatGPT integration',
-      'Custom chatbots & assistants',
-      'Workflow automation',
-    ],
+    price: 'from $500',
+    description:
+      'Claude AI & ChatGPT integration, custom chatbots and assistants, intelligent workflow automation built into your product.',
+    tags: ['Claude AI', 'Chatbots', 'Automation'],
     href: '/services/ai-integration',
-    secondaryHref: '/services/claude-ai-integration',
-    popular: false,
   },
   {
-    id: 'fullstack',
-    icon: Code,
+    id: '03',
     title: 'Full-Stack Development',
-    price: '$1,000',
-    features: [
-      'Next.js & React applications',
-      'Database design & setup',
-      'API development',
-      'Authentication systems',
-      'Cloud deployment',
-      'Ongoing support available',
-    ],
+    price: 'from $1,000',
+    description:
+      'Next.js & React applications with database design, API development, authentication and cloud deployment. Ongoing support available.',
+    tags: ['Next.js', 'APIs', 'Auth', 'Deployment'],
     href: '/services/nextjs-developer-nigeria',
-    popular: true,
+    featured: true,
   },
   {
-    id: 'prototype',
-    icon: Rocket,
+    id: '04',
     title: 'Rapid Prototyping',
-    price: '$1,500',
-    features: [
-      '2-4 week delivery',
-      'Full design & development',
-      'Scalable architecture',
-    ],
+    price: 'from $1,500',
+    description:
+      'Idea to working MVP in 2–4 weeks. Full design & development on a scalable architecture, ready to put in front of users.',
+    tags: ['2–4 weeks', 'Design + build', 'MVP'],
     href: '/services/mvp-development',
-    popular: false,
   },
 ]
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-}
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
-  },
-}
-
 export function Services() {
+  const reduce = useReducedMotion()
+  const [active, setActive] = useState<string | null>(null)
+
   const scrollToContact = () => {
-    const element = document.getElementById('contact')
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-    }
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
-    <section id="services" className="relative py-16 md:py-24 px-6 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-[#0a0a0f]" />
+    <section id="services" className="relative py-20 md:py-32 overflow-hidden bg-canvas">
+      <div className="max-w-[1600px] mx-auto px-5 md:px-10">
+        <SectionHeader index="02" label="Services" className="mb-12 md:mb-20" />
 
-      {/* Ambient glow */}
-      <div className="absolute top-[10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-red-600/[0.08] blur-[150px]" />
-      <div className="absolute bottom-[20%] left-[-15%] w-[500px] h-[500px] rounded-full bg-zinc-500/[0.06] blur-[150px]" />
-
-      {/* Grid pattern */}
-      <div
-        className="absolute inset-0 opacity-50"
-        style={{
-          backgroundImage: `linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)`,
-          backgroundSize: '60px 60px',
-        }}
-      />
-
-      <SafeMotionDiv
-        variants={containerVariants}
-        viewport={{ once: true, margin: '0px' }}
-        className="relative z-10 max-w-6xl mx-auto"
-      >
-        {/* Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-          {/* Header Card */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="md:col-span-8 glass rounded-3xl p-8 flex flex-col justify-center"
-          >
-            <div className="flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-              <span className="text-xs font-medium text-red-500 uppercase tracking-wider">
-                Services & Pricing
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12 md:mb-16">
+          <h2 className="display display-lg text-ink">
+            <LineReveal>WHAT I CAN</LineReveal>
+            <LineReveal delay={0.1}>
+              <span>
+                BUILD <span className="serif-accent normal-case font-normal text-brand">for you</span>
               </span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight mb-4">
-              What I Can Build
-              <br />
-              <ShimmerText className="text-gradient">For You</ShimmerText>
-            </h2>
-            <p className="text-lg text-white/40 max-w-md">
-              From AI integrations to full-stack applications, I deliver solutions that work. Clear pricing, no surprises.
+            </LineReveal>
+          </h2>
+          <FadeUp delay={0.2} className="max-w-sm">
+            <p className="text-ink/50 leading-relaxed">
+              Clear pricing, no surprises. From local business systems to AI workflows —
+              I deliver software that makes operations easier.
             </p>
-          </motion.div>
-
-          {/* Stats Card */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="md:col-span-4 glass rounded-3xl p-8 flex flex-col items-center justify-center text-center bg-gradient-to-br from-red-600/[0.08] to-transparent"
-          >
-            <ShieldCheck className="w-12 h-12 text-red-500 mb-4" />
-            <span className="text-xl font-semibold text-white mb-2">Transparent Pricing</span>
-            <span className="text-sm text-white/40">No hidden fees or surprises</span>
-          </motion.div>
-
-          {/* AI Integration Card */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="md:col-span-4 glass rounded-3xl p-6 flex flex-col"
-          >
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-zinc-700 to-zinc-800 flex items-center justify-center mb-6">
-              <Bot className="w-7 h-7 text-white" />
-            </div>
-            <h3 className="text-xl font-bold text-white mb-2">AI Integration</h3>
-            <div className="flex items-baseline gap-1 mb-1">
-              <ShimmerText className="text-3xl font-bold text-gradient">$500</ShimmerText>
-              <span className="text-lg text-white/40">+</span>
-            </div>
-            <span className="text-xs text-white/40 mb-5">Starting price</span>
-            <ul className="space-y-3 flex-grow">
-              {services[0].features.map((feature) => (
-                <li key={feature} className="flex items-start gap-3 text-sm">
-                  <Check className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                  <span className="text-white/70">{feature}</span>
-                </li>
-              ))}
-            </ul>
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={scrollToContact}
-              className="mt-6 w-full py-3 px-6 rounded-xl font-medium flex items-center justify-center gap-2 bg-white/5 text-white border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all"
-            >
-              Get Started
-              <ArrowRight className="w-4 h-4" />
-            </motion.button>
-            <Link
-              href={services[0].href}
-              className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-medium text-red-400 hover:text-red-300"
-            >
-              Learn more
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              href="/services/claude-ai-integration"
-              className="mt-2 inline-flex items-center justify-center text-xs font-medium text-white/40 hover:text-white/70"
-            >
-              Need Claude AI specifically?
-            </Link>
-          </motion.div>
-
-          {/* Full-Stack Development Card (Featured) */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="md:col-span-5 md:row-span-2 glass rounded-3xl p-8 flex flex-col relative overflow-hidden bg-gradient-to-br from-red-600/[0.12] to-red-600/[0.03] border-red-500/25 shadow-[0_0_60px_rgba(220,38,38,0.15)] hover:border-red-500/40"
-          >
-            {/* Popular Badge */}
-            <div className="absolute top-6 right-6 px-4 py-1.5 rounded-full bg-gradient-to-r from-red-600 to-red-700 text-white text-xs font-semibold uppercase tracking-wide shadow-[0_4px_20px_rgba(220,38,38,0.4)]">
-              Most Popular
-            </div>
-
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600 to-red-700 flex items-center justify-center mb-6 shadow-[0_8px_32px_rgba(220,38,38,0.3)]">
-              <Code className="w-7 h-7 text-white" />
-            </div>
-            <h3 className="text-xl font-bold text-white mb-2">Full-Stack Development</h3>
-            <div className="flex items-baseline gap-1 mb-1">
-              <ShimmerText className="text-3xl font-bold text-gradient">$1,000</ShimmerText>
-              <span className="text-lg text-white/40">+</span>
-            </div>
-            <span className="text-xs text-white/40 mb-5">Starting price</span>
-            <ul className="space-y-3 flex-grow">
-              {services[1].features.map((feature) => (
-                <li key={feature} className="flex items-start gap-3 text-sm">
-                  <Check className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                  <span className="text-white/70">{feature}</span>
-                </li>
-              ))}
-            </ul>
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={scrollToContact}
-              className="mt-6 w-full py-3.5 px-6 rounded-xl font-medium flex items-center justify-center gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white shadow-[0_4px_24px_rgba(220,38,38,0.3)] hover:shadow-[0_6px_32px_rgba(220,38,38,0.4)] transition-all"
-            >
-              Get Started
-              <ArrowRight className="w-4 h-4" />
-            </motion.button>
-            <Link
-              href={services[1].href}
-              className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-medium text-red-400 hover:text-red-300"
-            >
-              Learn more
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </motion.div>
-
-          {/* Rapid Prototyping Card */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="md:col-span-4 glass rounded-3xl p-6 flex flex-col"
-          >
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-zinc-600 to-zinc-700 flex items-center justify-center mb-6">
-              <Rocket className="w-7 h-7 text-white" />
-            </div>
-            <h3 className="text-xl font-bold text-white mb-2">Rapid Prototyping</h3>
-            <div className="flex items-baseline gap-1 mb-1">
-              <ShimmerText className="text-3xl font-bold text-gradient">$1,500</ShimmerText>
-              <span className="text-lg text-white/40">+</span>
-            </div>
-            <span className="text-xs text-white/40 mb-5">Starting price</span>
-            <ul className="space-y-3 flex-grow">
-              {services[2].features.map((feature) => (
-                <li key={feature} className="flex items-start gap-3 text-sm">
-                  <Check className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                  <span className="text-white/70">{feature}</span>
-                </li>
-              ))}
-            </ul>
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={scrollToContact}
-              className="mt-6 w-full py-3 px-6 rounded-xl font-medium flex items-center justify-center gap-2 bg-white/5 text-white border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all"
-            >
-              Get Started
-              <ArrowRight className="w-4 h-4" />
-            </motion.button>
-            <Link
-              href={services[2].href}
-              className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-medium text-red-400 hover:text-red-300"
-            >
-              Learn more
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </motion.div>
-
-          {/* CTA Card */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            onClick={scrollToContact}
-            className="md:col-span-3 glass rounded-3xl p-6 flex flex-col items-center justify-center text-center cursor-pointer bg-gradient-to-br from-white/[0.03] to-red-600/[0.05] hover:from-white/[0.05] hover:to-red-600/[0.1] transition-all"
-          >
-            <MessageSquare className="w-12 h-12 text-red-500 mb-4" />
-            <span className="text-lg font-semibold text-white mb-2">Custom Project?</span>
-            <span className="text-sm text-white/40 mb-4">Let&apos;s discuss your unique needs</span>
-            <span className="inline-flex items-center gap-2 text-red-500 font-medium text-sm group">
-              Get in touch
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </span>
-          </motion.div>
+          </FadeUp>
         </div>
-      </SafeMotionDiv>
+
+        {/* Service rows */}
+        <div className="border-t border-line">
+          {services.map((service, i) => {
+            const isActive = active === service.id
+            return (
+              <FadeUp key={service.id} delay={i * 0.05}>
+                <div
+                  onMouseEnter={() => setActive(service.id)}
+                  onMouseLeave={() => setActive(null)}
+                  className="relative border-b border-line group"
+                >
+                  {/* Hover fill */}
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleY: isActive && !reduce ? 1 : 0 }}
+                    transition={{ duration: 0.45, ease: EASE }}
+                    className="absolute inset-0 bg-ink/[0.04] origin-bottom pointer-events-none"
+                  />
+
+                  <Link
+                    href={service.href}
+                    className="relative grid grid-cols-12 items-center gap-4 py-8 md:py-10 px-1 md:px-4"
+                  >
+                    {/* Index */}
+                    <span className="col-span-2 md:col-span-1 font-mono text-xs text-brand">
+                      ({service.id})
+                    </span>
+
+                    {/* Title */}
+                    <div className="col-span-10 md:col-span-6">
+                      <motion.h3
+                        animate={{ x: isActive && !reduce ? 16 : 0 }}
+                        transition={{ duration: 0.45, ease: EASE }}
+                        className="display text-3xl md:text-5xl text-ink group-hover:text-brand transition-colors duration-300 flex items-center gap-3 flex-wrap"
+                      >
+                        {service.title}
+                        {service.featured && (
+                          <span className="font-sans font-semibold text-[10px] tracking-[0.2em] uppercase px-3 py-1.5 rounded-full bg-brand text-white align-middle">
+                            Popular
+                          </span>
+                        )}
+                      </motion.h3>
+
+                      {/* Expanding description */}
+                      <AnimatePresence initial={false}>
+                        {isActive && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.4, ease: EASE }}
+                            className="overflow-hidden"
+                          >
+                            <p className="pt-4 pl-4 max-w-lg text-sm md:text-base text-ink/60 leading-relaxed">
+                              {service.description}
+                            </p>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+
+                    {/* Tags */}
+                    <div className="hidden md:flex col-span-3 flex-wrap gap-2 justify-start">
+                      {service.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-3 py-1 rounded-full border border-line text-xs text-ink/50 whitespace-nowrap"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Price + arrow */}
+                    <div className="col-span-12 md:col-span-2 flex items-center justify-between md:justify-end gap-4 mt-2 md:mt-0">
+                      <span className="font-mono text-sm text-ink/70">{service.price}</span>
+                      <span className="w-10 h-10 rounded-full border border-line flex items-center justify-center text-ink/40 group-hover:bg-brand group-hover:border-brand group-hover:text-white transition-all duration-300">
+                        <ArrowUpRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  </Link>
+                </div>
+              </FadeUp>
+            )
+          })}
+        </div>
+
+        {/* Custom project CTA */}
+        <FadeUp delay={0.2} className="mt-10 md:mt-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <p className="serif-accent text-2xl text-ink/70">
+            Something custom in mind? <span className="text-brand">Let&apos;s scope it together.</span>
+          </p>
+          <button
+            onClick={scrollToContact}
+            className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-ink text-inverse font-medium hover:bg-brand hover:text-white transition-colors duration-300"
+          >
+            Get in touch
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          </button>
+        </FadeUp>
+      </div>
     </section>
   )
 }

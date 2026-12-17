@@ -1,22 +1,36 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useSyncExternalStore } from 'react'
 
-export function CustomCursor() {
+const COARSE_QUERY = '(pointer: coarse)'
+
+function subscribePointer(callback: () => void) {
+  const media = window.matchMedia(COARSE_QUERY)
+  media.addEventListener('change', callback)
+  return () => media.removeEventListener('change', callback)
+}
+
+/**
+ * Hydration-safe touch detection: server snapshot must match the first
+ * client render (both `true`), then React swaps in the real value.
+ */
+function useIsTouchDevice() {
+  return useSyncExternalStore(
+    subscribePointer,
+    () => window.matchMedia(COARSE_QUERY).matches,
+    () => true
+  )
+}
+
+export function CursorInner() {
   const [isVisible, setIsVisible] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
-  const [isTouchDevice, setIsTouchDevice] = useState(true) // Default to true to prevent flash
   const cursorRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
   const posRef = useRef({ x: 0, y: 0 })
   const rafRef = useRef<number | null>(null)
 
   useEffect(() => {
-    // Check if touch device
-    setIsTouchDevice(window.matchMedia('(pointer: coarse)').matches)
-
-    if (window.matchMedia('(pointer: coarse)').matches) return
-
     const updatePosition = () => {
       if (cursorRef.current && ringRef.current) {
         cursorRef.current.style.transform = `translate(${posRef.current.x - 8}px, ${posRef.current.y - 8}px)`
@@ -61,8 +75,6 @@ export function CustomCursor() {
     }
   }, [isVisible])
 
-  if (isTouchDevice) return null
-
   return (
     <>
       {/* Cursor dot */}
@@ -97,4 +109,10 @@ export function CustomCursor() {
       `}</style>
     </>
   )
+}
+
+export function CustomCursor() {
+  const isTouchDevice = useIsTouchDevice()
+  if (isTouchDevice) return null
+  return <CursorInner />
 }

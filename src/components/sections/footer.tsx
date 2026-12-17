@@ -1,39 +1,26 @@
 'use client'
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { ChevronDown, Github, Linkedin, Twitter } from 'lucide-react'
-import Image from 'next/image'
 import Link from 'next/link'
+import { ArrowUpRight, ArrowUp } from 'lucide-react'
+import { Marquee } from '@/components/ui/marquee'
+import { FadeUp } from '@/components/ui/reveal'
 
 const socialLinks = [
-  {
-    name: 'GitHub',
-    icon: Github,
-    href: 'https://github.com/highbee808',
-    color: 'hover:text-white',
-  },
-  {
-    name: 'LinkedIn',
-    icon: Linkedin,
-    href: 'https://www.linkedin.com/in/highbee',
-    color: 'hover:text-blue-400',
-  },
-  {
-    name: 'Twitter',
-    icon: Twitter,
-    href: 'https://x.com/Highbee_Realest',
-    color: 'hover:text-sky-400',
-  },
+  { name: 'GitHub', href: 'https://github.com/highbee808' },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/highbee' },
+  { name: 'Twitter', href: 'https://x.com/Highbee_Realest' },
 ]
 
 const navLinks = [
   { name: 'About', href: '/#about' },
   { name: 'Projects', href: '/#projects' },
+  { name: 'Blog', href: '/blog' },
+  { name: 'Resume', href: '/resume' },
   { name: 'Contact', href: '/#contact' },
 ]
 
 const serviceLinks = [
+  { name: 'All Services', href: '/services' },
   { name: 'AI Integration', href: '/services/ai-integration' },
   { name: 'Claude AI Integration', href: '/services/claude-ai-integration' },
   { name: 'Next.js Developer Nigeria', href: '/services/nextjs-developer-nigeria' },
@@ -42,143 +29,128 @@ const serviceLinks = [
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
-  const [servicesOpen, setServicesOpen] = useState(false)
+
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
   return (
-    <footer className="relative py-12 md:py-16 px-6 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-[#0a0a0f]" />
+    <footer className="relative overflow-hidden bg-canvas border-t border-line">
+      {/* CTA marquee */}
+      <Link href="/#contact" aria-label="Go to contact section" className="block group border-b border-line py-8 md:py-12">
+        <Marquee duration={22}>
+          {[...Array(4)].map((_, i) => (
+            <span key={i} className="flex items-center shrink-0">
+              <span className="display text-[clamp(2.5rem,7vw,6rem)] text-ink px-8 whitespace-nowrap group-hover:text-brand transition-colors duration-500">
+                LET&apos;S WORK TOGETHER
+              </span>
+              <span className="serif-accent text-[clamp(2rem,5vw,4rem)] text-brand px-4">→</span>
+            </span>
+          ))}
+        </Marquee>
+      </Link>
 
-      {/* Top border gradient */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-slate-400/50 to-transparent" />
-
-      <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Three columns on desktop, stacked on mobile */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
-          {/* Brand */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <Image
-                src="/images/profile-favicon.png"
-                alt="Highbee"
-                width={40}
-                height={40}
-                className="rounded-full"
-              />
-              <h3 className="text-2xl font-bold text-white">
-                High<span className="text-gradient">bee</span>
-              </h3>
+      <div className="max-w-[1600px] mx-auto px-5 md:px-10 pt-14 md:pt-20 pb-8">
+        <FadeUp>
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-10 mb-16 md:mb-24">
+            {/* Brand */}
+            <div className="col-span-2 md:col-span-5">
+              <p className="font-display font-bold text-2xl text-ink mb-4">
+                HIGHBEE<span className="text-brand">*</span>
+              </p>
+              <p className="text-ink/50 text-sm leading-relaxed max-w-xs">
+                Full-Stack Developer & AI Integration Specialist. Building the future,
+                one line of code at a time.
+              </p>
+              <div className="mt-6 flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-emerald-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Available for projects
+              </div>
             </div>
-            <p className="text-white/50 text-sm leading-relaxed">
-              Full-Stack Developer & AI Integration Specialist. Building the future,
-              one line of code at a time.
-            </p>
-            {/* Social links */}
-            <div className="flex items-center gap-4 pt-2">
-              {socialLinks.map((link) => (
-                <motion.a
-                  key={link.name}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.1, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/60 transition-colors ${link.color}`}
-                  aria-label={link.name}
-                >
-                  <link.icon className="w-5 h-5" />
-                </motion.a>
-              ))}
-            </div>
-          </div>
 
-          {/* Navigation */}
-          <div>
-            <h4 className="text-sm font-medium text-white/70 uppercase tracking-wider mb-4">
-              Navigation
-            </h4>
-            <ul className="space-y-3">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setServicesOpen((open) => !open)}
-                  aria-expanded={servicesOpen}
-                  aria-controls="footer-services"
-                  className="flex w-full items-center justify-between gap-3 text-left text-sm text-white/50 transition-colors hover:text-white"
-                >
-                  <span>Services</span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-red-500 transition-transform duration-200 ${
-                      servicesOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-                {servicesOpen && (
-                  <ul id="footer-services" className="mt-3 space-y-2 border-l border-white/10 pl-4">
-                    <li>
-                      <Link
-                        href="/services"
-                        className="text-white/35 hover:text-white/70 transition-colors text-xs leading-5"
-                      >
-                        All Services
-                      </Link>
-                    </li>
-                    {serviceLinks.map((link) => (
-                      <li key={link.name}>
-                        <Link
-                          href={link.href}
-                          className="text-white/35 hover:text-white/70 transition-colors text-xs leading-5"
-                        >
-                          {link.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-              {navLinks.map((link) => (
-                <li key={link.name}>
-                  <Link
-                    href={link.href}
-                    className="text-white/50 hover:text-white transition-colors text-sm"
+            {/* Navigation */}
+            <div className="md:col-span-2">
+              <p className="eyebrow text-ink/40 mb-5">Menu</p>
+              <ul className="space-y-3">
+                {navLinks.map((link) => (
+                  <li key={link.name}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-ink/60 hover:text-ink transition-colors link-underline"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Services */}
+            <div className="md:col-span-3">
+              <p className="eyebrow text-ink/40 mb-5">Services</p>
+              <ul className="space-y-3">
+                {serviceLinks.map((link) => (
+                  <li key={link.name}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-ink/60 hover:text-ink transition-colors link-underline"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Socials */}
+            <div className="md:col-span-2">
+              <p className="eyebrow text-ink/40 mb-5">Socials</p>
+              <ul className="space-y-3">
+                {socialLinks.map((link) => (
+                  <li key={link.name}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1 text-sm text-ink/60 hover:text-ink transition-colors link-underline"
+                    >
+                      {link.name}
+                      <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href="mailto:hello@highbee.dev"
+                    className="text-sm text-ink/60 hover:text-ink transition-colors link-underline"
                   >
-                    {link.name}
-                  </Link>
+                    hello@highbee.dev
+                  </a>
                 </li>
-              ))}
-            </ul>
+              </ul>
+            </div>
           </div>
+        </FadeUp>
 
-          {/* Contact */}
-          <div>
-            <h4 className="text-sm font-medium text-white/70 uppercase tracking-wider mb-4">
-              Get In Touch
-            </h4>
-            <ul className="space-y-3 text-sm">
-              <li>
-                <a
-                  href="mailto:hello@highbee.dev"
-                  className="text-white/50 hover:text-slate-300 transition-colors"
-                >
-                  hello@highbee.dev
-                </a>
-              </li>
-              <li className="text-white/50">Lagos, Nigeria</li>
-              <li>
-                <span className="inline-flex items-center gap-2 text-emerald-400 text-xs">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  Available for projects
-                </span>
-              </li>
-            </ul>
-          </div>
+        {/* Giant wordmark */}
+        <div className="relative select-none pointer-events-none overflow-hidden" aria-hidden="true">
+          <p className="display text-[clamp(4rem,16.5vw,16rem)] leading-[0.8] text-ink/[0.06] whitespace-nowrap text-center">
+            HIGHBEE
+          </p>
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-8 border-t border-white/10 flex items-center justify-center">
-          <p className="text-sm text-white/40">
-            © {currentYear} Highbee. All rights reserved.
+        <div className="border-t border-line mt-2 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-ink/35">
+            © {currentYear} Highbee — Lagos, Nigeria
           </p>
+          <button
+            onClick={scrollToTop}
+            className="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-ink/50 hover:text-ink transition-colors"
+          >
+            Back to top
+            <span className="w-8 h-8 rounded-full border border-line flex items-center justify-center group-hover:border-brand group-hover:text-brand transition-colors">
+              <ArrowUp className="w-3.5 h-3.5 transition-transform group-hover:-translate-y-0.5" />
+            </span>
+          </button>
         </div>
       </div>
     </footer>

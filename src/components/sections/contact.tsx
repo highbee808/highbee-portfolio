@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Send, Calendar, Mail, Clock, CheckCircle, Loader2, ExternalLink } from 'lucide-react'
-import { SafeMotionDiv } from '@/lib/motion'
+import { Send, CheckCircle, Loader2, ExternalLink, Calendar, Mail } from 'lucide-react'
+import { SectionHeader, FadeUp, LineReveal } from '@/components/ui/reveal'
 
 const projectTypes = [
+  { value: 'local-business-automation', label: 'Business Automation' },
+  { value: 'website-social', label: 'Website + Social Media' },
   { value: 'ai-integration', label: 'AI Integration' },
   { value: 'full-stack', label: 'Full-Stack Development' },
   { value: 'mvp', label: 'MVP / Prototype' },
@@ -14,31 +16,15 @@ const projectTypes = [
 ]
 
 const budgetRanges = [
+  { value: '300-700', label: '$300 - $700' },
   { value: '500-1000', label: '$500 - $1,000' },
   { value: '1000-5000', label: '$1,000 - $5,000' },
   { value: '5000-10000', label: '$5,000 - $10,000' },
   { value: '10000+', label: '$10,000+' },
 ]
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: 'easeOut' as const },
-  },
-}
+const inputClass =
+  'w-full px-0 py-3 bg-transparent border-0 border-b border-line text-ink placeholder:text-ink/30 focus:outline-none focus:border-brand transition-colors rounded-none'
 
 export function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -83,270 +69,217 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="relative py-20 md:py-32 px-6 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-[#0a0a0f]" />
+    <section id="contact" className="relative py-20 md:py-32 overflow-hidden bg-canvas">
+      <div className="max-w-[1600px] mx-auto px-5 md:px-10">
+        <SectionHeader index="06" label="Contact" className="mb-12 md:mb-20" />
 
-      {/* Gradient orbs */}
-      <div className="absolute bottom-0 left-1/4 w-[600px] h-[600px] rounded-full bg-slate-500/10 blur-[150px]" />
-      <div className="absolute top-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-slate-500/10 blur-[120px]" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+          {/* Left — big statement + booking */}
+          <div className="lg:col-span-6">
+            <h2 className="display display-lg text-ink mb-8">
+              <LineReveal>LET&apos;S BUILD</LineReveal>
+              <LineReveal delay={0.1}>
+                <span>
+                  SOMETHING{' '}
+                  <span className="serif-accent normal-case font-normal text-brand">great</span>
+                </span>
+              </LineReveal>
+            </h2>
 
-      <SafeMotionDiv
-        variants={containerVariants}
-        viewport={{ once: true, margin: '0px' }}
-        className="relative z-10 max-w-6xl mx-auto"
-      >
-        {/* Section header */}
-        <motion.div variants={itemVariants} className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-white/10 mb-6">
-            <Mail className="w-4 h-4 text-slate-300" />
-            <span className="text-sm text-white/70">Get In Touch</span>
+            <FadeUp delay={0.2} className="max-w-md mb-12">
+              <p className="text-ink/55 leading-relaxed">
+                Have a website, automation, or AI workflow in mind? Send the details or
+                book a call — I usually respond within 24 hours.
+              </p>
+            </FadeUp>
+
+            {/* Direct channels */}
+            <FadeUp delay={0.3} className="flex flex-col gap-1">
+              <a
+                href="mailto:hello@highbee.dev"
+                className="group flex items-center justify-between border-t border-line py-6 hover:bg-ink/[0.03] transition-colors px-2"
+              >
+                <span className="flex items-center gap-4">
+                  <Mail className="w-5 h-5 text-brand" />
+                  <span>
+                    <span className="block font-display font-semibold text-ink text-lg group-hover:text-brand transition-colors">
+                      hello@highbee.dev
+                    </span>
+                    <span className="block text-sm text-ink/45">Prefer email? Write me directly</span>
+                  </span>
+                </span>
+                <ExternalLink className="w-4 h-4 text-ink/30 group-hover:text-brand transition-colors" />
+              </a>
+
+              <a
+                href="https://cal.com/ibrahim-lawal-wj6g11/30min"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between border-y border-line py-6 hover:bg-ink/[0.03] transition-colors px-2"
+              >
+                <span className="flex items-center gap-4">
+                  <Calendar className="w-5 h-5 text-brand" />
+                  <span>
+                    <span className="block font-display font-semibold text-ink text-lg group-hover:text-brand transition-colors">
+                      Book a 30-minute intro call
+                    </span>
+                    <span className="block text-sm text-ink/45">
+                      Project goals · budget fit · next steps
+                    </span>
+                  </span>
+                </span>
+                <ExternalLink className="w-4 h-4 text-ink/30 group-hover:text-brand transition-colors" />
+              </a>
+            </FadeUp>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Let&apos;s Build Something
-            <br />
-            <span className="text-gradient">Amazing Together</span>
-          </h2>
-          <p className="text-lg text-white/50 max-w-2xl mx-auto">
-            Have a project in mind? I&apos;d love to hear about it. Fill out the form below
-            or book a call directly.
-          </p>
-        </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-          {/* Contact Form */}
-          <motion.div variants={itemVariants}>
-            <div className="glass rounded-2xl p-8">
-              {isSubmitted ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-12"
+          {/* Right — form */}
+          <FadeUp delay={0.15} className="lg:col-span-6">
+            {isSubmitted ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="h-full flex flex-col items-center justify-center text-center py-16 border border-line rounded-3xl"
+              >
+                <div className="w-16 h-16 rounded-full bg-emerald-500/15 flex items-center justify-center mb-5">
+                  <CheckCircle className="w-8 h-8 text-emerald-500" />
+                </div>
+                <h3 className="display text-3xl text-ink mb-3">MESSAGE SENT</h3>
+                <p className="text-ink/55 mb-8 max-w-xs">
+                  Thanks for reaching out. I&apos;ll get back to you within 24 hours.
+                </p>
+                <button
+                  onClick={() => setIsSubmitted(false)}
+                  className="text-brand link-underline"
                 >
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="w-8 h-8 text-emerald-400" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-white mb-2">Message Sent!</h3>
-                  <p className="text-white/60 mb-6">
-                    Thanks for reaching out. I&apos;ll get back to you within 24 hours.
-                  </p>
-                  <button
-                    onClick={() => setIsSubmitted(false)}
-                    className="text-slate-300 hover:text-slate-200 transition-colors"
-                  >
-                    Send another message →
-                  </button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  {/* Name & Email */}
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="name" className="block text-sm text-white/70 mb-2">
-                        Name
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-white/30 focus:outline-none focus:border-slate-400/50 transition-colors"
-                        placeholder="John Doe"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="email" className="block text-sm text-white/70 mb-2">
-                        Email
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-white/30 focus:outline-none focus:border-slate-400/50 transition-colors"
-                        placeholder="john@example.com"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Project Type & Budget */}
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="projectType" className="block text-sm text-white/70 mb-2">
-                        Project Type
-                      </label>
-                      <select
-                        id="projectType"
-                        name="projectType"
-                        value={formData.projectType}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-slate-400/50 transition-colors appearance-none cursor-pointer"
-                      >
-                        <option value="" className="bg-[#0a0a0f]">
-                          Select a type
-                        </option>
-                        {projectTypes.map((type) => (
-                          <option key={type.value} value={type.value} className="bg-[#0a0a0f]">
-                            {type.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="budget" className="block text-sm text-white/70 mb-2">
-                        Budget Range
-                      </label>
-                      <select
-                        id="budget"
-                        name="budget"
-                        value={formData.budget}
-                        onChange={handleChange}
-                        required
-                        className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-slate-400/50 transition-colors appearance-none cursor-pointer"
-                      >
-                        <option value="" className="bg-[#0a0a0f]">
-                          Select a range
-                        </option>
-                        {budgetRanges.map((range) => (
-                          <option key={range.value} value={range.value} className="bg-[#0a0a0f]">
-                            {range.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Message */}
+                  Send another message →
+                </button>
+              </motion.div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-8">
+                <div className="grid sm:grid-cols-2 gap-8">
                   <div>
-                    <label htmlFor="message" className="block text-sm text-white/70 mb-2">
-                      Tell me about your project
+                    <label htmlFor="name" className="eyebrow text-ink/50 block mb-1">
+                      Name
                     </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      value={formData.name}
                       onChange={handleChange}
                       required
-                      rows={5}
-                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-white/30 focus:outline-none focus:border-slate-400/50 transition-colors resize-none"
-                      placeholder="Describe your project, goals, and any specific requirements..."
+                      className={inputClass}
+                      placeholder="John Doe"
                     />
                   </div>
-
-                  {/* Submit Button */}
-                  <motion.button
-                    type="submit"
-                    disabled={isSubmitting}
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.99 }}
-                    className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-slate-500 to-slate-400 text-white font-medium flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-slate-400/25 transition-shadow disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-5 h-5" />
-                        Send Message
-                      </>
-                    )}
-                  </motion.button>
-
-                  <p className="text-center text-xs text-white/40">
-                    Usually respond within 24 hours
-                  </p>
-                </form>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Calendly / Alternative */}
-          <motion.div variants={itemVariants} className="space-y-6">
-            {/* Quick info cards */}
-            <div className="grid gap-4">
-              <div className="glass rounded-xl p-6 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-slate-400/20 flex items-center justify-center">
-                  <Clock className="w-6 h-6 text-slate-300" />
+                  <div>
+                    <label htmlFor="email" className="eyebrow text-ink/50 block mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      className={inputClass}
+                      placeholder="john@company.com"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-medium text-white">Response Time</h4>
-                  <p className="text-sm text-white/60">Usually within 24 hours</p>
-                </div>
-              </div>
 
-              <div className="glass rounded-xl p-6 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-slate-400/20 flex items-center justify-center">
-                  <Calendar className="w-6 h-6 text-slate-300" />
-                </div>
-                <div>
-                  <h4 className="font-medium text-white">Book a Call</h4>
-                  <p className="text-sm text-white/60">30-minute intro call</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Cal.com link card */}
-            <div className="glass rounded-2xl p-6 overflow-hidden">
-              <h4 className="font-medium text-white mb-4 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-slate-300" />
-                Schedule a Call
-              </h4>
-
-              <div className="rounded-xl bg-white/5 border border-white/10 p-5">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-red-600/20 flex items-center justify-center flex-shrink-0">
-                    <Calendar className="w-6 h-6 text-red-400" />
+                <div className="grid sm:grid-cols-2 gap-8">
+                  <div>
+                    <label htmlFor="projectType" className="eyebrow text-ink/50 block mb-1">
+                      Project type
+                    </label>
+                    <select
+                      id="projectType"
+                      name="projectType"
+                      value={formData.projectType}
+                      onChange={handleChange}
+                      required
+                      className={`${inputClass} appearance-none cursor-pointer [&>option]:bg-elevated [&>option]:text-ink`}
+                    >
+                      <option value="" disabled>
+                        Select a type
+                      </option>
+                      {projectTypes.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div>
-                    <h5 className="font-semibold text-white mb-2">30-minute intro call</h5>
-                    <p className="text-sm text-white/55 leading-relaxed">
-                      Pick a time that works for you and we&apos;ll talk through the project,
-                      scope, timeline, and best next step.
-                    </p>
+                    <label htmlFor="budget" className="eyebrow text-ink/50 block mb-1">
+                      Budget
+                    </label>
+                    <select
+                      id="budget"
+                      name="budget"
+                      value={formData.budget}
+                      onChange={handleChange}
+                      required
+                      className={`${inputClass} appearance-none cursor-pointer [&>option]:bg-elevated [&>option]:text-ink`}
+                    >
+                      <option value="" disabled>
+                        Select a range
+                      </option>
+                      {budgetRanges.map((b) => (
+                        <option key={b.value} value={b.value}>
+                          {b.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-3 gap-3 my-5">
-                  {['Project goals', 'Budget fit', 'Next steps'].map((item) => (
-                    <div key={item} className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
-                      <span className="text-xs font-medium text-white/65">{item}</span>
-                    </div>
-                  ))}
+                <div>
+                  <label htmlFor="message" className="eyebrow text-ink/50 block mb-1">
+                    Tell me about your project
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={4}
+                    className={`${inputClass} resize-none`}
+                    placeholder="Describe your project, goals, and any specific requirements…"
+                  />
                 </div>
 
-                <a
-                  href="https://cal.com/ibrahim-lawal-wj6g11/30min"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-red-700 px-5 py-3 font-medium text-white transition-shadow hover:shadow-lg hover:shadow-red-600/25"
+                <motion.button
+                  type="submit"
+                  disabled={isSubmitting}
+                  whileTap={{ scale: 0.98 }}
+                  className="group w-full py-5 rounded-full bg-ink text-inverse font-medium flex items-center justify-center gap-2 hover:bg-brand hover:text-white transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Book a call
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Sending…
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      Send message
+                    </>
+                  )}
+                </motion.button>
 
-              {/* Direct email link */}
-              <div className="mt-6 pt-6 border-t border-white/10 text-center">
-                <p className="text-sm text-white/50 mb-2">Prefer email?</p>
-                <a
-                  href="mailto:hello@highbee.dev"
-                  className="text-slate-300 hover:text-slate-200 transition-colors inline-flex items-center gap-2"
-                >
-                  <Mail className="w-4 h-4" />
-                  hello@highbee.dev
-                </a>
-              </div>
-            </div>
-          </motion.div>
+                <p className="text-center font-mono text-[11px] uppercase tracking-widest text-ink/35">
+                  Usually responds within 24 hours
+                </p>
+              </form>
+            )}
+          </FadeUp>
         </div>
-      </SafeMotionDiv>
+      </div>
     </section>
   )
 }

@@ -13,21 +13,17 @@ export function ScrollProgress() {
   })
 
   useEffect(() => {
-    const handleScroll = () => {
-      // Show progress bar after scrolling past 100px
-      setIsVisible(window.scrollY > 100)
-    }
-
-    window.addEventListener('scroll', handleScroll)
+    const handleScroll = () => setIsVisible(window.scrollY > 100)
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   return (
     <motion.div
-      className="fixed top-0 left-0 right-0 z-[100] h-[3px] origin-left"
+      className="fixed top-0 left-0 right-0 z-[100] h-[2px] origin-left"
       style={{
         scaleX,
-        background: 'linear-gradient(90deg, #dc2626, #991b1b)',
+        background: 'var(--primary)',
         opacity: isVisible ? 1 : 0,
         transition: 'opacity 0.3s ease',
       }}

@@ -13,7 +13,7 @@ interface BlogPostClientProps {
 }
 
 const categoryColors: Record<string, string> = {
-  ai: 'bg-red-500/15 text-red-400 border-red-500/30',
+  ai: 'bg-red-500/15 text-brand border-brand/30',
   typescript: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
   design: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
   general: 'bg-zinc-500/15 text-zinc-400 border-zinc-500/30',
@@ -32,25 +32,25 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   return (
     <div className="relative group my-6">
       {/* Language badge */}
-      <div className="absolute top-0 left-4 -translate-y-1/2 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-xs text-white/60 font-mono">
+      <div className="absolute top-0 left-4 -translate-y-1/2 px-3 py-1 rounded-full bg-ink/10 border border-ink/10 text-xs text-ink/60 font-mono">
         {language || 'code'}
       </div>
 
       {/* Copy button */}
       <button
         onClick={copyCode}
-        className="absolute top-3 right-3 p-2 rounded-lg bg-white/5 border border-white/10 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-white/10"
+        className="absolute top-3 right-3 p-2 rounded-lg bg-ink/5 border border-ink/10 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity hover:bg-ink/10"
       >
         {copied ? (
           <Check className="w-4 h-4 text-green-400" />
         ) : (
-          <Copy className="w-4 h-4 text-white/60" />
+          <Copy className="w-4 h-4 text-ink/60" />
         )}
       </button>
 
       {/* Code content */}
-      <pre className="pt-8 pb-4 px-4 rounded-2xl bg-[#0d0d12] border border-white/10 overflow-x-auto">
-        <code className="text-sm font-mono text-white/80 leading-relaxed">
+      <pre className="pt-8 pb-4 px-4 rounded-2xl bg-elevated border border-ink/10 overflow-x-auto">
+        <code className="text-sm font-mono text-ink/80 leading-relaxed">
           {code}
         </code>
       </pre>
@@ -73,7 +73,7 @@ function MarkdownContent({ content }: { content: string }) {
         if (trimmed.startsWith('## ')) {
           const text = trimmed.slice(3)
           return (
-            <h2 key={index} className="font-serif text-2xl md:text-3xl text-white mt-12 mb-6 flex items-center gap-3">
+            <h2 key={index} className="font-serif text-2xl md:text-3xl text-ink mt-12 mb-6 flex items-center gap-3">
               <span className="w-8 h-px bg-gradient-to-r from-red-500 to-transparent" />
               {text}
             </h2>
@@ -84,7 +84,7 @@ function MarkdownContent({ content }: { content: string }) {
         if (trimmed.startsWith('### ')) {
           const text = trimmed.slice(4)
           return (
-            <h3 key={index} className="font-serif text-xl text-white mt-8 mb-4">
+            <h3 key={index} className="font-serif text-xl text-ink mt-8 mb-4">
               {text}
             </h3>
           )
@@ -102,7 +102,7 @@ function MarkdownContent({ content }: { content: string }) {
         if (trimmed.startsWith('> ')) {
           const text = trimmed.slice(2)
           return (
-            <blockquote key={index} className="my-8 pl-6 border-l-2 border-red-500/50 italic text-white/60">
+            <blockquote key={index} className="my-8 pl-6 border-l-2 border-brand/50 italic text-ink/60">
               <p className="text-lg leading-relaxed">{text}</p>
             </blockquote>
           )
@@ -114,7 +114,7 @@ function MarkdownContent({ content }: { content: string }) {
           return (
             <ul key={index} className="my-6 space-y-3">
               {items.map((item, i) => (
-                <li key={i} className="flex items-start gap-3 text-white/70">
+                <li key={i} className="flex items-start gap-3 text-ink/70">
                   <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-red-500 mt-2.5" />
                   <span dangerouslySetInnerHTML={{
                     __html: formatInlineMarkdown(item.slice(2))
@@ -131,8 +131,8 @@ function MarkdownContent({ content }: { content: string }) {
           return (
             <ol key={index} className="my-6 space-y-3">
               {items.map((item, i) => (
-                <li key={i} className="flex items-start gap-3 text-white/70">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-red-500/20 text-red-400 text-sm flex items-center justify-center font-medium">
+                <li key={i} className="flex items-start gap-3 text-ink/70">
+                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-red-500/20 text-brand text-sm flex items-center justify-center font-medium">
                     {i + 1}
                   </span>
                   <span dangerouslySetInnerHTML={{
@@ -152,7 +152,7 @@ function MarkdownContent({ content }: { content: string }) {
           if (videoId) {
             return (
               <div key={index} className="my-8">
-                <div className="relative aspect-video rounded-2xl overflow-hidden bg-white/5 border border-white/10">
+                <div className="relative aspect-video rounded-2xl overflow-hidden bg-ink/5 border border-ink/10">
                   <iframe
                     src={`https://www.youtube.com/embed/${videoId}`}
                     title="Video"
@@ -174,7 +174,7 @@ function MarkdownContent({ content }: { content: string }) {
             const src = imageMatch[2]
             return (
               <figure key={index} className="my-8">
-                <div className="relative aspect-video rounded-2xl overflow-hidden bg-white/5 border border-white/10">
+                <div className="relative aspect-video rounded-2xl overflow-hidden bg-ink/5 border border-ink/10">
                   <Image
                     src={src}
                     alt={alt || 'Blog image'}
@@ -188,7 +188,7 @@ function MarkdownContent({ content }: { content: string }) {
                   />
                 </div>
                 {alt && (
-                  <figcaption className="text-center text-sm text-white/40 mt-3 italic">
+                  <figcaption className="text-center text-sm text-ink/40 mt-3 italic">
                     {alt}
                   </figcaption>
                 )}
@@ -199,7 +199,7 @@ function MarkdownContent({ content }: { content: string }) {
 
         // Regular paragraph
         return (
-          <p key={index} className="text-white/70 leading-relaxed mb-6" dangerouslySetInnerHTML={{
+          <p key={index} className="text-ink/70 leading-relaxed mb-6" dangerouslySetInnerHTML={{
             __html: formatInlineMarkdown(trimmed)
           }} />
         )
@@ -211,10 +211,10 @@ function MarkdownContent({ content }: { content: string }) {
 // Format inline markdown (bold, italic, code, links)
 function formatInlineMarkdown(text: string): string {
   return text
-    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-medium">$1</strong>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-ink font-medium">$1</strong>')
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/`(.*?)`/g, '<code class="px-1.5 py-0.5 rounded bg-white/5 text-red-400 text-sm font-mono">$1</code>')
-    .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-red-400 hover:text-red-300 underline underline-offset-2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/`(.*?)`/g, '<code class="px-1.5 py-0.5 rounded bg-ink/5 text-brand text-sm font-mono">$1</code>')
+    .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="text-brand hover:text-brand underline underline-offset-2" target="_blank" rel="noopener noreferrer">$1</a>')
 }
 
 export default function BlogPostClient({ post, isPreview }: BlogPostClientProps) {
@@ -237,7 +237,7 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
   }
 
   return (
-    <main className="min-h-screen bg-[#0a0a0f]">
+    <main className="min-h-screen bg-canvas pt-20 md:pt-24">
       {/* Background */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-[-10%] right-[-20%] w-[600px] h-[600px] rounded-full bg-red-600/10 blur-[80px]" />
@@ -257,13 +257,13 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-white/60 hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-ink/60 hover:text-ink transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Back to Blog</span>
           </Link>
-          <Link href="/" className="hidden md:flex items-center gap-3 text-white/60 hover:text-white transition-colors">
-            <div className="relative w-8 h-8 rounded-full overflow-hidden border border-red-500/50">
+          <Link href="/" className="hidden md:flex items-center gap-3 text-ink/60 hover:text-ink transition-colors">
+            <div className="relative w-8 h-8 rounded-full overflow-hidden border border-brand/50">
               <Image
                 src="/images/profile-cartoon.png"
                 alt="Ibrahim Lawal"
@@ -295,17 +295,17 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
               {post.category}
             </div>
 
-            <h1 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white mb-6 leading-tight">
+            <h1 className="font-serif text-3xl md:text-4xl lg:text-5xl text-ink mb-6 leading-tight">
               {post.title}
             </h1>
 
-            <p className="text-lg text-white/60 mb-8">
+            <p className="text-lg text-ink/60 mb-8">
               {post.excerpt}
             </p>
 
             {/* Meta info */}
-            <div className="flex items-center justify-between flex-wrap gap-4 pb-8 border-b border-white/10">
-              <div className="flex items-center gap-4 text-sm text-white/50">
+            <div className="flex items-center justify-between flex-wrap gap-4 pb-8 border-b border-ink/10">
+              <div className="flex items-center gap-4 text-sm text-ink/50">
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4" />
                   {post.date}
@@ -317,30 +317,30 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-sm text-white/40 mr-2">Share:</span>
+                <span className="text-sm text-ink/40 mr-2">Share:</span>
                 <button
                   onClick={shareOnTwitter}
-                  className="p-2 rounded-lg bg-white/[0.02] border border-white/10 hover:border-white/20 hover:bg-white/5 transition-all"
+                  className="p-2 rounded-lg bg-ink/[0.02] border border-ink/10 hover:border-ink/20 hover:bg-ink/5 transition-all"
                   title="Share on Twitter"
                 >
-                  <Twitter className="w-4 h-4 text-white/60" />
+                  <Twitter className="w-4 h-4 text-ink/60" />
                 </button>
                 <button
                   onClick={shareOnLinkedIn}
-                  className="p-2 rounded-lg bg-white/[0.02] border border-white/10 hover:border-white/20 hover:bg-white/5 transition-all"
+                  className="p-2 rounded-lg bg-ink/[0.02] border border-ink/10 hover:border-ink/20 hover:bg-ink/5 transition-all"
                   title="Share on LinkedIn"
                 >
-                  <Linkedin className="w-4 h-4 text-white/60" />
+                  <Linkedin className="w-4 h-4 text-ink/60" />
                 </button>
                 <button
                   onClick={copyLink}
-                  className="p-2 rounded-lg bg-white/[0.02] border border-white/10 hover:border-white/20 hover:bg-white/5 transition-all"
+                  className="p-2 rounded-lg bg-ink/[0.02] border border-ink/10 hover:border-ink/20 hover:bg-ink/5 transition-all"
                   title="Copy link"
                 >
                   {copied ? (
                     <Check className="w-4 h-4 text-green-400" />
                   ) : (
-                    <LinkIcon className="w-4 h-4 text-white/60" />
+                    <LinkIcon className="w-4 h-4 text-ink/60" />
                   )}
                 </button>
               </div>
@@ -350,7 +350,7 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
           {/* Cover Image */}
           {post.coverImage && (
             <figure className="mb-12">
-              <div className="relative aspect-video rounded-2xl overflow-hidden bg-white/5 border border-white/10">
+              <div className="relative aspect-video rounded-2xl overflow-hidden bg-ink/5 border border-ink/10">
                 <Image
                   src={post.coverImage}
                   alt={post.title}
@@ -363,7 +363,7 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
                     target.style.display = 'none'
                     target.parentElement!.innerHTML = `
                       <div class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-red-600/20 to-zinc-800/20">
-                        <span class="text-white/40 text-sm">Cover Image</span>
+                        <span class="text-ink/40 text-sm">Cover Image</span>
                       </div>
                     `
                   }}
@@ -376,9 +376,9 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
           <MarkdownContent content={post.content} />
 
           {/* Author Card */}
-          <div className="mt-16 p-6 glass rounded-2xl">
+          <div className="mt-16 p-6 rounded-2xl border border-line bg-card">
             <div className="flex items-start gap-4">
-              <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-red-500/50 flex-shrink-0">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-brand/50 flex-shrink-0">
                 <Image
                   src="/images/profile-cartoon.png"
                   alt="Ibrahim Lawal"
@@ -387,13 +387,13 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
                 />
               </div>
               <div>
-                <h3 className="font-semibold text-white mb-1">Ibrahim Lawal</h3>
-                <p className="text-sm text-white/50 mb-3">
+                <h3 className="font-semibold text-ink mb-1">Ibrahim Lawal</h3>
+                <p className="text-sm text-ink/50 mb-3">
                   Full-Stack Developer & AI Integration Specialist. Building AI-powered products that solve real problems.
                 </p>
                 <Link
                   href="/"
-                  className="text-sm text-red-500 hover:text-red-400 transition-colors inline-flex items-center gap-1"
+                  className="text-sm text-brand hover:text-brand transition-colors inline-flex items-center gap-1"
                 >
                   View Portfolio
                   <ArrowLeft className="w-3 h-3 rotate-180" />
@@ -406,7 +406,7 @@ export default function BlogPostClient({ post, isPreview }: BlogPostClientProps)
           <div className="mt-12 text-center">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white hover:border-white/20 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-ink/5 border border-ink/10 text-ink/60 hover:text-ink hover:border-ink/20 transition-all"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to all articles

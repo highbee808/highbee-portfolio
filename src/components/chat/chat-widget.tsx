@@ -51,7 +51,7 @@ export function ChatWidget() {
             >
               <MessageSquare className="w-6 h-6" />
               {/* Notification dot */}
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-red-600" />
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full border-2 border-brand" />
             </motion.div>
           )}
         </AnimatePresence>

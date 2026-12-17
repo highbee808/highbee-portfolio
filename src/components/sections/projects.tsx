@@ -1,324 +1,247 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
-import { ExternalLink, ArrowRight, Database, Bot, Layers, Zap, Home, ThumbsUp, FolderOpen, ScrollText } from 'lucide-react'
-import { SafeMotionDiv } from '@/lib/motion'
-import { ShimmerText } from '@/components/ui/shimmer-text'
+import { ExternalLink, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { SectionHeader, FadeUp, LineReveal } from '@/components/ui/reveal'
+
+const EASE = [0.22, 1, 0.36, 1] as const
 
 const featuredMetrics = [
-  { icon: Database, value: '27', label: 'DB Migrations' },
-  { icon: Bot, value: '9', label: 'AI Agents' },
-  { icon: Layers, value: '50+', label: 'Components' },
-  { icon: Zap, value: '100%', label: 'TypeScript' },
+  { value: '27', label: 'DB migrations' },
+  { value: '09', label: 'AI agents' },
+  { value: '50+', label: 'Components' },
+  { value: '100%', label: 'TypeScript' },
 ]
 
 const featuredTech = ['Next.js 15', 'TypeScript', 'Claude AI', 'Supabase', 'Tailwind']
 
 const otherProjects = [
   {
+    index: '02',
     title: 'LaunchKit',
-    description: 'Free legal document generator with Spotify-inspired design. 15 document types, Safari-optimized animations, PWA support.',
+    description:
+      'Free legal document generator with Spotify-inspired design. 15 document types, Safari-optimized animations, PWA support.',
     tech: ['Next.js 14', 'TypeScript', 'Framer Motion', 'Tailwind'],
     link: 'https://launchkit.highbee.dev',
     caseStudy: '/projects/launchkit',
-    icon: ScrollText,
-    gradient: 'from-green-500 to-green-600',
   },
   {
+    index: '03',
     title: 'Upvotely',
-    description: 'Premium feature voting platform with editorial design. Real-time voting, theme support, and polished animations.',
+    description:
+      'Premium feature voting platform with editorial design. Real-time voting, theme support, and polished animations.',
     tech: ['Next.js 14', 'Supabase', 'Framer Motion', 'Radix UI'],
     link: 'https://upvotely.highbee.dev',
     caseStudy: '/projects/upvotely',
-    icon: ThumbsUp,
-    gradient: 'from-orange-500 to-orange-600',
   },
 ]
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
+function BrowserMock() {
+  return (
+    <div className="rounded-xl bg-elevated border border-line overflow-hidden shadow-2xl shadow-black/10">
+      <div className="flex items-center gap-2 px-3 py-2.5 border-b border-line">
+        <div className="w-2.5 h-2.5 rounded-full bg-brand/80" />
+        <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+        <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+        <span className="ml-3 font-mono text-[10px] text-ink/40">trytaskrite.com</span>
+      </div>
+      <div className="p-3 space-y-2">
+        <div className="flex items-center gap-3 p-2.5 rounded-lg bg-ink/[0.04]">
+          <div className="w-4 h-4 rounded bg-emerald-500/60 flex items-center justify-center">
+            <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fillRule="evenodd"
+                d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
+          <div className="flex-1 h-2.5 rounded bg-ink/15 w-3/4" />
+          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 text-[9px]">
+            Done
+          </span>
+        </div>
+        <div className="flex items-center gap-3 p-2.5 rounded-lg bg-ink/[0.04]">
+          <div className="w-4 h-4 rounded border-2 border-ink/20" />
+          <div className="flex-1 h-2.5 rounded bg-ink/15 w-1/2" />
+          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 text-[9px]">
+            In Progress
+          </span>
+        </div>
+        <div className="flex items-center gap-3 p-2.5 rounded-lg bg-ink/[0.04]">
+          <div className="w-4 h-4 rounded border-2 border-ink/20" />
+          <div className="flex-1 h-2.5 rounded bg-ink/15 w-2/3" />
+          <span className="px-2 py-0.5 rounded-full bg-brand/20 text-brand text-[9px]">
+            AI Suggested
+          </span>
+        </div>
+      </div>
+    </div>
+  )
 }
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
-  },
-}
-
-const metricEntrances = [
-  {
-    hidden: { opacity: 0, x: -34, rotate: -5, scale: 0.92 },
-    visible: { opacity: 1, x: 0, rotate: 0, scale: 1 },
-  },
-  {
-    hidden: { opacity: 0, y: 34, rotate: 4, scale: 0.9 },
-    visible: { opacity: 1, y: 0, rotate: 0, scale: 1 },
-  },
-  {
-    hidden: { opacity: 0, y: -30, rotate: -4, scale: 0.94 },
-    visible: { opacity: 1, y: 0, rotate: 0, scale: 1 },
-  },
-  {
-    hidden: { opacity: 0, x: 34, rotate: 5, scale: 0.9 },
-    visible: { opacity: 1, x: 0, rotate: 0, scale: 1 },
-  },
-]
 
 export function Projects() {
+  const reduce = useReducedMotion()
+
   return (
-    <section id="projects" className="relative py-16 md:py-24 px-6 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-[#0a0a0f]" />
+    <section id="projects" className="relative py-20 md:py-32 overflow-hidden bg-canvas">
+      <div className="max-w-[1600px] mx-auto px-5 md:px-10">
+        <SectionHeader index="03" label="Selected Work" className="mb-12 md:mb-20" />
 
-      {/* Ambient glow */}
-      <div className="absolute top-[15%] right-[-5%] w-[500px] h-[500px] rounded-full bg-red-600/10 blur-[150px]" />
-      <div className="absolute bottom-[10%] left-[-10%] w-[400px] h-[400px] rounded-full bg-zinc-500/[0.08] blur-[150px]" />
-
-      <SafeMotionDiv
-        variants={containerVariants}
-        viewport={{ once: true, margin: '0px' }}
-        className="relative z-10 max-w-6xl mx-auto"
-      >
-        {/* Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-          {/* Header Card */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="md:col-span-5 md:row-start-1 glass rounded-3xl p-8 flex flex-col justify-center"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-px bg-gradient-to-r from-red-500 to-transparent" />
-              <span className="text-xs font-medium text-red-500 uppercase tracking-wider">
-                Featured Work
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-14 md:mb-20">
+          <h2 className="display display-lg text-ink">
+            <LineReveal>SELECTED</LineReveal>
+            <LineReveal delay={0.1}>
+              <span>
+                WORK <span className="serif-accent normal-case font-normal text-brand">&apos;24—26</span>
               </span>
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight">
-              Projects That
-              <br />
-              <ShimmerText className="text-gradient">Showcase My Skills</ShimmerText>
-            </h2>
-          </motion.div>
+            </LineReveal>
+          </h2>
+          <FadeUp delay={0.2}>
+            <Link
+              href="/projects"
+              className="group inline-flex items-center gap-2 text-ink/60 hover:text-ink transition-colors link-underline"
+            >
+              All projects
+              <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </FadeUp>
+        </div>
 
-          {/* TaskRite Featured Card */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -6, transition: { duration: 0.3 } }}
-            className="md:col-span-7 md:col-start-6 md:row-start-1 md:row-span-2 relative"
-          >
-            {/* Animated gradient border */}
-            <div className="absolute inset-0 rounded-3xl p-[2px] bg-gradient-to-br from-red-600 via-zinc-600 to-red-600 bg-[length:200%_200%] animate-gradient-shift">
-              <div className="absolute inset-[2px] rounded-[22px] bg-[#0a0a0f]" />
-            </div>
+        {/* Featured — TaskRite */}
+        <FadeUp>
+          <div className="group relative rounded-3xl border border-line overflow-hidden mb-6 hover:border-brand/40 transition-colors duration-500">
+            <div className="absolute top-[-30%] right-[-10%] w-[500px] h-[500px] rounded-full bg-brand/10 blur-[120px] pointer-events-none" />
 
-            <div className="relative h-full rounded-3xl p-6 md:p-8 bg-gradient-to-br from-red-600/[0.08] to-transparent flex flex-col">
-              {/* Live Badge */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs font-medium text-emerald-400">Live Project</span>
+            <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-8 p-6 md:p-12">
+              {/* Left — copy */}
+              <div className="flex flex-col justify-between gap-8">
+                <div>
+                  <div className="flex items-center gap-4 mb-6">
+                    <span className="font-mono text-xs text-brand">(01)</span>
+                    <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-xs font-medium text-emerald-500">Live</span>
+                    </span>
+                    <span className="eyebrow text-ink/40">Featured case study</span>
+                  </div>
+
+                  <h3 className="display text-5xl md:text-7xl text-ink mb-5 group-hover:text-brand transition-colors duration-500">
+                    TASKRITE
+                  </h3>
+                  <p className="text-ink/60 leading-relaxed max-w-md mb-6">
+                    AI-powered task management that breaks complex goals into actionable
+                    steps with 9 specialized AI agents.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2">
+                    {featuredTech.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-3 py-1 rounded-full border border-line text-xs text-ink/50"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">TaskRite</h3>
-              <p className="text-white/70 leading-relaxed mb-4 max-w-md">
-                AI-powered task management that helps you break down complex goals into actionable steps with 9 specialized AI agents.
-              </p>
-
-              {/* Tech badges */}
-              <div className="flex flex-wrap gap-2 mb-4">
-                {featuredTech.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-3 py-1 rounded-full text-xs bg-white/5 text-white/70 border border-white/10"
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    href="https://trytaskrite.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/btn inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-ink text-inverse font-medium hover:bg-brand hover:text-white transition-colors duration-300"
                   >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-              {/* Mock Browser */}
-              <div className="flex-grow rounded-xl bg-[#0d0d12]/80 border border-white/10 overflow-hidden mb-4">
-                <div className="flex items-center gap-2 px-3 py-2 bg-white/[0.02] border-b border-white/10">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
-                  <span className="ml-3 text-[10px] text-white/40">trytaskrite.com</span>
-                </div>
-                <div className="p-3 space-y-2">
-                  <div className="flex items-center gap-3 p-2.5 rounded-lg bg-white/[0.03]">
-                    <div className="w-4 h-4 rounded bg-emerald-500/50 flex items-center justify-center">
-                      <svg className="w-2.5 h-2.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                    <div className="flex-1 h-2.5 rounded bg-white/15 w-3/4" />
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[9px]">Done</span>
-                  </div>
-                  <div className="flex items-center gap-3 p-2.5 rounded-lg bg-white/[0.03]">
-                    <div className="w-4 h-4 rounded border-2 border-white/20" />
-                    <div className="flex-1 h-2.5 rounded bg-white/15 w-1/2" />
-                    <span className="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-400 text-[9px]">In Progress</span>
-                  </div>
-                  <div className="flex items-center gap-3 p-2.5 rounded-lg bg-white/[0.03]">
-                    <div className="w-4 h-4 rounded border-2 border-white/20" />
-                    <div className="flex-1 h-2.5 rounded bg-white/15 w-2/3" />
-                    <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 text-[9px]">AI Suggested</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* CTAs */}
-              <div className="flex flex-col sm:flex-row gap-3">
-                <motion.a
-                  href="https://trytaskrite.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-red-600 to-red-700 text-white font-medium shadow-[0_4px_20px_rgba(220,38,38,0.3)] hover:shadow-[0_6px_28px_rgba(220,38,38,0.4)] transition-shadow"
-                >
-                  View Live Demo
-                  <ExternalLink className="w-4 h-4" />
-                </motion.a>
-                <Link href="/projects/taskrite">
-                  <motion.span
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/5 text-white font-medium border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all w-full sm:w-auto"
+                    View live
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                  <Link
+                    href="/projects/taskrite"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-line text-ink font-medium hover:border-brand hover:text-brand transition-colors duration-300"
                   >
-                    Case Study
+                    Case study
                     <ArrowRight className="w-4 h-4" />
-                  </motion.span>
-                </Link>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right — mock + metrics */}
+              <div className="flex flex-col gap-6">
+                <motion.div
+                  whileHover={reduce ? undefined : { y: -8, rotate: -0.5 }}
+                  transition={{ duration: 0.5, ease: EASE }}
+                >
+                  <BrowserMock />
+                </motion.div>
+
+                <div className="grid grid-cols-4 divide-x divide-line border-t border-line pt-5">
+                  {featuredMetrics.map((metric) => (
+                    <div key={metric.label} className="px-3 first:pl-0 text-center first:text-left">
+                      <p className="display text-2xl md:text-3xl text-ink">{metric.value}</p>
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-ink/40 mt-1">
+                        {metric.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </motion.div>
+          </div>
+        </FadeUp>
 
-          {/* Metrics Card */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="md:col-span-5 md:col-start-1 md:row-start-2 glass rounded-3xl p-6"
-          >
-            <div className="grid grid-cols-2 gap-4 h-full">
-              {featuredMetrics.map((metric, index) => (
-                <motion.div
-                  key={metric.label}
-                  initial="hidden"
-                  whileInView="visible"
-                  variants={metricEntrances[index % metricEntrances.length]}
-                  viewport={{ once: false, amount: 0.45 }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 360,
-                    damping: 22,
-                    delay: index * 0.08,
-                  }}
-                  className="flex flex-col items-center justify-center p-4 rounded-2xl bg-white/[0.02] transition-colors hover:bg-white/[0.05]"
-                >
-                  <motion.div
-                    initial={{ scale: 0.72, rotate: -10 }}
-                    whileInView={{ scale: 1, rotate: 0 }}
-                    viewport={{ once: false, amount: 0.65 }}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 440,
-                      damping: 18,
-                      delay: 0.12 + index * 0.08,
-                    }}
-                  >
-                    <metric.icon className="w-8 h-8 text-red-500 mb-2" />
-                  </motion.div>
-                  <span className="text-2xl font-bold text-white">{metric.value}</span>
-                  <span className="text-[10px] text-white/40 uppercase tracking-wide">{metric.label}</span>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
+        {/* Other projects — editorial rows */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {otherProjects.map((project, i) => (
+            <FadeUp key={project.title} delay={i * 0.1}>
+              <div className="group relative h-full rounded-3xl border border-line p-6 md:p-10 flex flex-col hover:border-brand/40 transition-colors duration-500 overflow-hidden">
+                <div className="absolute bottom-[-40%] right-[-20%] w-[300px] h-[300px] rounded-full bg-brand/[0.06] blur-[90px] opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
 
-          {/* Other Projects - dynamically rendered */}
-          {otherProjects.map((project) => {
-            const ProjectIcon = project.icon
-            return (
-              <motion.div
-                key={project.title}
-                variants={cardVariants}
-                whileHover={{ y: -4, transition: { duration: 0.3 } }}
-                className="md:col-span-4 md:row-start-3 glass rounded-3xl p-6 flex flex-col"
-              >
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${project.gradient} flex items-center justify-center mb-5`}>
-                  <ProjectIcon className="w-6 h-6 text-white" />
-                </div>
-                <div className="flex items-start justify-between mb-3">
-                  <h4 className="text-xl font-semibold text-white">{project.title}</h4>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30">
+                <div className="flex items-center justify-between mb-8">
+                  <span className="font-mono text-xs text-brand">({project.index})</span>
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-[10px] font-medium text-emerald-400">Live</span>
-                  </div>
+                    <span className="text-[10px] font-medium text-emerald-500">Live</span>
+                  </span>
                 </div>
-                <p className="text-sm text-white/50 leading-relaxed mb-4 flex-grow">
+
+                <h4 className="display text-4xl md:text-5xl text-ink mb-4 group-hover:text-brand transition-colors duration-500">
+                  {project.title.toUpperCase()}
+                </h4>
+                <p className="text-sm md:text-base text-ink/55 leading-relaxed mb-6 flex-grow">
                   {project.description}
                 </p>
-                <div className="flex flex-wrap gap-1.5 mb-4">
+
+                <div className="flex flex-wrap gap-2 mb-8">
                   {project.tech.map((t) => (
-                    <span key={t} className="px-2 py-1 rounded-md bg-white/[0.03] text-[10px] text-white/50">
+                    <span key={t} className="px-3 py-1 rounded-full border border-line text-xs text-ink/50">
                       {t}
                     </span>
                   ))}
                 </div>
-                <div className="pt-4 border-t border-white/10 flex items-center gap-4">
+
+                <div className="flex items-center gap-6 border-t border-line pt-5">
                   <a
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-red-500 hover:text-red-400 inline-flex items-center gap-1.5 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm text-ink/70 hover:text-brand transition-colors link-underline"
                   >
-                    Visit Site <ExternalLink className="w-3 h-3" />
+                    Visit site <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-                  {project.caseStudy && (
-                    <Link
-                      href={project.caseStudy}
-                      className="text-sm text-red-500 hover:text-red-400 inline-flex items-center gap-1.5 transition-colors"
-                    >
-                      Case Study <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  )}
+                  <Link
+                    href={project.caseStudy}
+                    className="inline-flex items-center gap-1.5 text-sm text-ink/70 hover:text-brand transition-colors link-underline"
+                  >
+                    Case study <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
-              </motion.div>
-            )
-          })}
-
-          {/* View All Projects CTA */}
-          <motion.div
-            variants={cardVariants}
-            whileHover={{ y: -4, transition: { duration: 0.3 } }}
-            className="md:col-span-4 md:row-start-3 glass rounded-3xl p-6 flex flex-col items-center justify-center text-center bg-gradient-to-br from-white/[0.02] to-red-600/[0.05] hover:border-red-500/30 transition-colors min-h-[280px]"
-          >
-            <Link href="/projects" className="flex flex-col items-center group">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center mb-5 shadow-[0_4px_20px_rgba(220,38,38,0.3)] group-hover:shadow-[0_6px_28px_rgba(220,38,38,0.4)] transition-shadow">
-                <FolderOpen className="w-6 h-6 text-white" />
               </div>
-              <h4 className="text-xl font-semibold text-white mb-2 flex items-center gap-2">
-                View All Projects
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </h4>
-              <p className="text-sm text-white/40">Explore more of my work</p>
-            </Link>
-          </motion.div>
+            </FadeUp>
+          ))}
         </div>
-      </SafeMotionDiv>
+      </div>
     </section>
   )
 }

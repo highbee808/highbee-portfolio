@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk, Instrument_Serif } from "next/font/google";
 import { SafariInit } from "@/components/SafariInit";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { SiteChrome } from "@/components/site-chrome";
 import { DEFAULT_OG_IMAGE, PERSON_NAME, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
@@ -27,18 +28,20 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: "Highbee | Full-Stack Developer & AI Integration Specialist",
+    default: "Highbee | Local Business Automation & AI Integration",
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Ibrahim Lawal builds AI-powered products, full-stack web applications, and rapid prototypes with Next.js, TypeScript, Supabase, and Claude AI.",
+    "Ibrahim Lawal builds local business automations, AI-powered workflows, full-stack web applications, and rapid prototypes with Next.js, TypeScript, Supabase, and OpenAI.",
   keywords: [
     "Ibrahim Lawal",
     "Highbee",
     "full-stack developer Nigeria",
+    "local business automation",
+    "business automation services",
     "AI integration specialist",
     "Next.js developer",
-    "Claude AI developer",
+    "OpenAI developer",
     "TypeScript developer",
     "web application developer",
   ],
@@ -59,9 +62,9 @@ export const metadata: Metadata = {
     title: "Highbee",
   },
   openGraph: {
-    title: "Highbee | Full-Stack Developer & AI Integration Specialist",
+    title: "Highbee | Local Business Automation & AI Integration",
     description:
-      "AI integration, full-stack development, and rapid prototyping by Ibrahim Lawal.",
+      "Local business automation, AI integration, full-stack development, and rapid prototyping by Ibrahim Lawal.",
     url: SITE_URL,
     siteName: SITE_NAME,
     type: "website",
@@ -77,9 +80,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Highbee | Full-Stack Developer & AI Integration Specialist",
+    title: "Highbee | Local Business Automation & AI Integration",
     description:
-      "AI-powered products, full-stack apps, and rapid prototypes by Ibrahim Lawal.",
+      "Local business automations, AI-powered workflows, full-stack apps, and rapid prototypes by Ibrahim Lawal.",
     images: [DEFAULT_OG_IMAGE],
   },
   robots: {
@@ -100,7 +103,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#0a0a0f",
+  themeColor: "#0a0a0b",
 };
 
 export default function RootLayout({
@@ -111,17 +114,26 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <script
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('hb-theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();",
+          }}
+        />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
         />
       </head>
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} min-h-screen antialiased`}
+        className={`${inter.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} min-h-screen antialiased grain`}
       >
-        <SafariInit />
-        <SiteChrome />
-        {children}
+        <ThemeProvider>
+          <SafariInit />
+          <SiteChrome />
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

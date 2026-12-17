@@ -4,8 +4,7 @@ import { analyzeTopicsSEO, SEOScore, calculateTimingBonus } from './seo-analyzer
 import {
   checkContentQuality,
   quickLocalQualityChecks,
-  QualityCheckResult,
-  QUALITY_THRESHOLD
+  QualityCheckResult
 } from './quality-checker'
 import {
   getUnusedTopics,
@@ -129,7 +128,6 @@ export async function generateWithSEO(
     // PHASE 1: Topic Selection with SEO Analysis
     // ============================================
     let selectedTopic: PredefinedTopic | null = null
-    let selectedScore: SEOScore | null = null
 
     if (forceTopic) {
       // Manual topic override
@@ -186,7 +184,6 @@ export async function generateWithSEO(
       // Select the best topic
       const best = scoredTopics[0]
       selectedTopic = best.topic
-      selectedScore = best
       report.topicSelection.selectedTopic = best
       report.topicSelection.selectionReason =
         `Selected highest SEO score: ${best.overallScore}/100 (Search Intent: ${best.breakdown.searchIntent}, Keywords: ${best.breakdown.keywordPotential}, Content Gap: ${best.breakdown.contentGap}, Audience: ${best.breakdown.audienceRelevance})`
@@ -237,7 +234,10 @@ export async function generateWithSEO(
     let finalContent = generationResult.generated.content
     if (formatResult.wasModified) {
       finalContent = formatResult.fixedContent
-      await updatePost(generationResult.post.id, { content: finalContent })
+      const updatedPost = await updatePost(generationResult.post.id, { content: finalContent })
+      if (!updatedPost) {
+        throw new Error('Failed to update generated post with formatting fixes')
+      }
       console.log(`[SEO] Fixed ${formatResult.issuesFound.length} formatting issues`)
     }
 
@@ -245,6 +245,7 @@ export async function generateWithSEO(
     // PHASE 4: Quality Assurance
     // ============================================
     let qualityPassed = true
+    let published = generationResult.post.published
 
     if (!skipQualityCheck) {
       // First, run quick local checks (free)
@@ -276,7 +277,11 @@ export async function generateWithSEO(
 
       // Auto-publish if quality passed and autoPublish is enabled
       if (qualityPassed && autoPublish) {
-        await updatePost(generationResult.post.id, { published: true })
+        const updatedPost = await updatePost(generationResult.post.id, { published: true })
+        if (!updatedPost?.published) {
+          throw new Error('Failed to publish generated post after quality check')
+        }
+        published = updatedPost.published
         console.log(`[SEO] Quality check passed (${qualityResult.overallScore}/100), published automatically`)
       } else if (!qualityPassed) {
         console.log(`[SEO] Quality check failed (${qualityResult.overallScore}/100), post saved as draft`)
@@ -284,7 +289,11 @@ export async function generateWithSEO(
     } else {
       // Skip quality check - publish if autoPublish is true
       if (autoPublish) {
-        await updatePost(generationResult.post.id, { published: true })
+        const updatedPost = await updatePost(generationResult.post.id, { published: true })
+        if (!updatedPost?.published) {
+          throw new Error('Failed to publish generated post')
+        }
+        published = updatedPost.published
       }
     }
 
@@ -296,7 +305,7 @@ export async function generateWithSEO(
       postId: generationResult.post.id,
       slug: generationResult.post.slug,
       title: generationResult.post.title,
-      published: autoPublish && qualityPassed,
+      published,
     }
 
     report.apiCalls.total =
