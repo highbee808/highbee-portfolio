@@ -1,11 +1,13 @@
 import Image from 'next/image'
-import { Browser, Phone } from './frames'
+import { Browser, Phone, PhoneIsland } from './frames'
 import { cx } from './primitives'
 
 /*
  * RentRight, shown as it really is: screenshots of the live web app
  * (rentright.live, captured at 1440px wide from the demo accounts) and
  * of the iOS app, plus RentRight's own mark and App Store icon.
+ * Where the product has a dark mode, a screen carries both shots and the
+ * pair follows the site theme. rentright.live shows receipts in light only.
  * Files live in public/work/rentright.
  */
 
@@ -18,8 +20,10 @@ export type Screen = {
   alt: string
   /** Same screen in the app's dark mode; the pair then follows the page theme. */
   dark?: string
-  /** iPhone screenshots that already include the Dynamic Island. */
+  /** The light iPhone shot already includes the Dynamic Island. */
   island?: boolean
+  /** The dark iPhone shot already includes the Dynamic Island. */
+  darkIsland?: boolean
 }
 
 export const RENTRIGHT_WEB = {
@@ -32,36 +36,42 @@ export const RENTRIGHT_WEB = {
   },
   tenantPayments: {
     src: `${DIR}/web-tenant-payments.png`,
+    dark: `${DIR}/web-tenant-payments-dark.png`,
     width: 2400,
     height: 1500,
     alt: 'RentRight web app: a tenant’s payments and receipts, two confirmed records totalling ₦965,000.',
   },
   tenantMaintenance: {
     src: `${DIR}/web-tenant-maintenance.png`,
+    dark: `${DIR}/web-tenant-maintenance-dark.png`,
     width: 2400,
     height: 1500,
     alt: 'RentRight web app: a tenant’s repair request for a leaking kitchen sink, tracked from sent to resolved.',
   },
   overview: {
     src: `${DIR}/web-overview.png`,
+    dark: `${DIR}/web-overview-dark.png`,
     width: 2400,
     height: 1500,
     alt: 'RentRight web app, landlord overview: rent recorded, the portfolio at a glance and recent activity.',
   },
   properties: {
     src: `${DIR}/web-properties.png`,
+    dark: `${DIR}/web-properties-dark.png`,
     width: 2400,
     height: 1500,
     alt: 'RentRight web app: a landlord’s properties, with occupancy for each.',
   },
   records: {
     src: `${DIR}/web-records.png`,
+    dark: `${DIR}/web-records-dark.png`,
     width: 2400,
     height: 1500,
     alt: 'RentRight web app: rent records for Palm Heights, two confirmed payments totalling ₦965,000.',
   },
   maintenance: {
     src: `${DIR}/web-maintenance.png`,
+    dark: `${DIR}/web-maintenance-dark.png`,
     width: 2400,
     height: 1500,
     alt: 'RentRight web app: maintenance requests across a landlord’s properties.',
@@ -77,10 +87,11 @@ export const RENTRIGHT_WEB = {
 export const RENTRIGHT_APP = {
   home: {
     src: `${DIR}/app-home.png`,
+    dark: `${DIR}/app-home-dark.png`,
     width: 1320,
     height: 2868,
     island: true,
-    alt: 'RentRight iPhone app, landlord home: ₦1,950,000 rent recorded this month and the portfolio today.',
+    alt: 'RentRight iPhone app, landlord home: rent recorded this month and the portfolio today.',
   },
   unit: {
     src: `${DIR}/app-unit.png`,
@@ -91,13 +102,15 @@ export const RENTRIGHT_APP = {
   },
   units: {
     src: `${DIR}/app-units.png`,
+    dark: `${DIR}/app-units-dark.png`,
     width: 1320,
     height: 2868,
     island: true,
-    alt: 'RentRight iPhone app: the units in Cedar Homes, each ready for a tenant invite.',
+    alt: 'RentRight iPhone app: a property’s units, with who lives in each and an invite for the empty ones.',
   },
   maintenance: {
     src: `${DIR}/app-maintenance.png`,
+    dark: `${DIR}/app-maintenance-dark.png`,
     width: 1320,
     height: 2868,
     island: true,
@@ -169,7 +182,10 @@ export function WebScreen({
   )
 }
 
-/** An iPhone screen in the phone frame. */
+/**
+ * An iPhone screen in the phone frame. A light/dark pair follows the theme,
+ * and the frame draws the Dynamic Island over whichever shot lacks one.
+ */
 export function AppScreen({
   screen,
   width = 280,
@@ -181,16 +197,20 @@ export function AppScreen({
   preload?: boolean
   className?: string
 }) {
+  const shared = { fill: true, sizes: `${width}px`, preload }
+  if (!screen.dark) {
+    return (
+      <Phone width={width} island={!screen.island} className={className}>
+        <Image {...shared} src={screen.src} alt={screen.alt} className="object-cover object-top" />
+      </Phone>
+    )
+  }
   return (
-    <Phone width={width} island={!screen.island} className={className}>
-      <Image
-        src={screen.src}
-        alt={screen.alt}
-        fill
-        sizes={`${width}px`}
-        preload={preload}
-        className="object-cover object-top"
-      />
+    <Phone width={width} island={false} className={className}>
+      <Image {...shared} src={screen.src} alt={screen.alt} className="hb-when-light object-cover object-top" />
+      <Image {...shared} src={screen.dark} alt={screen.alt} className="hb-when-dark object-cover object-top" />
+      {!screen.island && <PhoneIsland className="hb-when-light" />}
+      {!screen.darkIsland && <PhoneIsland className="hb-when-dark" />}
     </Phone>
   )
 }

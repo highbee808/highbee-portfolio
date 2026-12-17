@@ -872,7 +872,7 @@ export default function StyleGuidePage() {
             >
               <div className="grid gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
                 {WEB_LIBRARY.map(([label, screen, flag]) => (
-                  <ScreenTile key={screen.src} label={label} file={screen.src} flag={flag}>
+                  <ScreenTile key={screen.src} label={label} screen={screen} flag={flag}>
                     <div className="aspect-[2400/1416] overflow-hidden rounded-hb-sm border border-hb-line bg-hb-surface">
                       <Screenshot
                         screen={screen}
@@ -887,11 +887,11 @@ export default function StyleGuidePage() {
 
             <ComponentBlock
               title="iPhone app"
-              note="App Store build screenshots at full device resolution. Only screens with clean demo data are kept."
+              note="Light shots from the App Store build, dark shots from a phone, both at full device resolution. Only screens with clean demo data are kept."
             >
               <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-6">
                 {APP_LIBRARY.map(([label, screen]) => (
-                  <ScreenTile key={screen.src} label={label} file={screen.src}>
+                  <ScreenTile key={screen.src} label={label} screen={screen}>
                     <AppScreen screen={screen} width={160} />
                   </ScreenTile>
                 ))}
@@ -1053,12 +1053,8 @@ const SCREEN_RULES = [
   ['Product colours stay', "RentRight's green lives inside the frame. The frame around it stays monochrome."],
 ] as const
 
-/** A single theme's shot, for the library (the pair is listed as two). */
-const solo = (screen: Screen, src = screen.src): Screen => ({ ...screen, src, dark: undefined })
-
 const WEB_LIBRARY: [string, Screen, string?][] = [
-  ['Tenant home', solo(RENTRIGHT_WEB.tenantHome)],
-  ['Tenant home, dark', solo(RENTRIGHT_WEB.tenantHome, RENTRIGHT_WEB.tenantHome.dark)],
+  ['Tenant home', RENTRIGHT_WEB.tenantHome],
   ['Payments & receipts', RENTRIGHT_WEB.tenantPayments],
   ['Tenant maintenance', RENTRIGHT_WEB.tenantMaintenance],
   ['Receipt', RENTRIGHT_WEB.receipt],
@@ -1077,24 +1073,30 @@ const APP_LIBRARY: [string, Screen][] = [
   ['Sign in', RENTRIGHT_APP.signIn],
 ]
 
+/** A library tile. A light/dark pair shows the shot for the current theme. */
 function ScreenTile({
   label,
-  file,
+  screen,
   flag,
   children,
 }: {
   label: string
-  file: string
+  screen: Screen
   flag?: string
   children: ReactNode
 }) {
+  const name = (src: string) => src.split('/').pop()
   return (
     <figure className="min-w-0">
       {children}
       <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="text-[14px] font-medium text-hb-ink">{label}</span>
         {flag && <span className="hb-label !text-hb-signal">{flag}</span>}
-        <span className="w-full truncate font-hb-mono text-[11px] text-hb-ink-3">{file.split('/').pop()}</span>
+        {screen.dark && <span className="hb-label">Light + dark</span>}
+        <span className="w-full min-w-0 font-hb-mono text-[11px] text-hb-ink-3">
+          {screen.dark && <span className="hb-when-dark truncate">{name(screen.dark)}</span>}
+          <span className={screen.dark ? 'hb-when-light truncate' : 'block truncate'}>{name(screen.src)}</span>
+        </span>
       </figcaption>
     </figure>
   )

@@ -40,17 +40,24 @@ export function Phone({
           style={{ borderRadius: '13cqw', aspectRatio: '9 / 19.5' }}
         >
           {children}
-          {/* Dynamic Island, placed as in a real iPhone screenshot */}
-          {island && (
-            <div
-              aria-hidden
-              className="absolute left-1/2 -translate-x-1/2 rounded-full bg-black"
-              style={{ top: '1.5%', width: '28.5%', height: '3.8%' }}
-            />
-          )}
+          {island && <PhoneIsland />}
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * The Dynamic Island, placed as in a real iPhone screenshot. Phone draws it;
+ * use it directly only to draw it over one shot of a light/dark pair.
+ */
+export function PhoneIsland({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cx('absolute left-1/2 -translate-x-1/2 rounded-full bg-black', className)}
+      style={{ top: '1.5%', width: '28.5%', height: '3.8%' }}
+    />
   )
 }
 
