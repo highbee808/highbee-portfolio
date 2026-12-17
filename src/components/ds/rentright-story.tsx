@@ -125,7 +125,7 @@ export function RentRightStory({ className }: { className?: string }) {
   }, [])
 
   return (
-    <div className={cx('grid gap-6 lg:grid-cols-12', className)}>
+    <div className={cx('grid grid-cols-1 gap-6 lg:grid-cols-12', className)}>
       {/* Chapters */}
       <ol className="lg:col-span-5">
         {CHAPTERS.map((chapter, i) => (

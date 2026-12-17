@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 
 export function cx(...classes: Array<string | false | null | undefined>) {
@@ -259,6 +259,22 @@ export function Card({
   )
 }
 
+/** Lets an address wrap after a slash rather than mid-word. */
+function breakAfterSlashes(value: ReactNode) {
+  if (typeof value !== 'string') return value
+  const parts = value.split('/')
+  return parts.map((part, i) => (
+    <Fragment key={i}>
+      {part}
+      {i < parts.length - 1 && (
+        <>
+          /<wbr />
+        </>
+      )}
+    </Fragment>
+  ))
+}
+
 /** Facts as a ledger: label on the left, the record on the right. */
 export function Ledger({
   rows,
@@ -272,16 +288,16 @@ export function Ledger({
       {rows.map((row) => (
         <div key={row.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-3.5">
           <dt className="hb-label self-center">{row.label}</dt>
-          <dd className="hb-data text-hb-ink min-w-0 break-words">
+          <dd className="hb-data text-hb-ink min-w-0 [overflow-wrap:anywhere]">
             {row.href ? (
               <a
                 href={row.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 underline decoration-hb-line-strong underline-offset-4 transition-colors hover:decoration-hb-signal"
+                className="underline decoration-hb-line-strong underline-offset-4 transition-colors hover:decoration-hb-signal"
               >
-                {row.value}
-                <ArrowUpRight className="size-3.5 shrink-0" />
+                {breakAfterSlashes(row.value)}
+                <ArrowUpRight className="ml-1 inline-block size-3.5 align-[-0.15em]" />
               </a>
             ) : (
               row.value
