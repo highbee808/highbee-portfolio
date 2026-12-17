@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, Github } from 'lucide-react'
 import { Button, Card, Ledger, Period, SectionLabel, Status, Wordmark, cx } from './primitives'
 import { AppScreen, RENTRIGHT_APP, RENTRIGHT_WEB, RentRightAppIcon, WebScreen } from './rentright'
 import { JourneyRail, type Milestone } from './journey'
+import { RentRightStory } from './rentright-story'
 import { ThemeSwitch } from './interactive'
+import { StartProjectForm } from './start-project'
 
 /* ── Content (from docs/redesign/positioning-brief.md) ─────────────── */
 
@@ -14,6 +17,27 @@ export const HERO = {
   lead: 'You bring the business. We design and build what it runs on: the website, the mobile app and the system behind them, all the way to launch day.',
   proof: 'We built our own first.',
 }
+
+export const PROOF_POINTS = [
+  {
+    title: "We've done it for ourselves",
+    detail:
+      'RentRight was named, registered, designed, built, launched and marketed by Highbee. We think like owners, not contractors.',
+    evidence: 'RentRight Africa Technology Ltd · RC 9592671',
+  },
+  {
+    title: 'Web and mobile, one team',
+    detail:
+      'The marketing site, the web app, the iOS app and the backend come from one place, so they share one design and one data model.',
+    evidence: 'Next.js · Expo · Supabase',
+  },
+  {
+    title: 'Launch is part of the job',
+    detail:
+      'App Store submission, analytics, messaging assistants, onboarding and outreach are part of the build, not left for later.',
+    evidence: 'Live on the App Store · 5.0 rating',
+  },
+]
 
 export const RENTRIGHT_FACTS = [
   { label: 'Company', value: 'RentRight Africa Technology Ltd' },
@@ -90,23 +114,40 @@ export const OPEN_SOURCE = [
 
 /* ── Navigation ───────────────────────────────────────────────────── */
 
-export function SiteNav({ className }: { className?: string }) {
-  const links = ['Work', 'Services', 'Process', 'About', 'Blog']
+export const NAV_LINKS = [
+  { label: 'Work', href: '/#work' },
+  { label: 'Services', href: '/#services' },
+  { label: 'Process', href: '/#process' },
+  { label: 'Blog', href: '/blog' },
+]
+
+export const START_HREF = '/#start'
+
+/** Main navigation. `menu` is the small-screen menu button, when there is one. */
+export function SiteNav({ className, menu }: { className?: string; menu?: ReactNode }) {
   return (
     <nav className={cx('flex h-16 items-center justify-between gap-6', className)} aria-label="Main">
       <Link href="/" aria-label="Highbee home">
         <Wordmark size="md" />
       </Link>
       <ul className="hidden items-center gap-7 md:flex">
-        {links.map((l) => (
-          <li key={l}>
-            <span className="cursor-pointer text-[14px] text-hb-ink-2 transition-colors hover:text-hb-ink">{l}</span>
+        {NAV_LINKS.map((l) => (
+          <li key={l.label}>
+            <Link href={l.href} className="text-[14px] text-hb-ink-2 transition-colors hover:text-hb-ink">
+              {l.label}
+            </Link>
           </li>
         ))}
       </ul>
       <div className="flex items-center gap-3">
-        <ThemeSwitch className="hidden sm:inline-grid" />
-        <Button size="sm">Start a project</Button>
+        {/* On small screens the switch lives in the menu */}
+        <div className={cx('hidden', menu ? 'md:block' : 'sm:block')}>
+          <ThemeSwitch />
+        </div>
+        <Button size="sm" href={START_HREF}>
+          Start a project
+        </Button>
+        {menu}
       </div>
     </nav>
   )
@@ -134,13 +175,18 @@ export function Hero({ compact = false }: { compact?: boolean }) {
         <div className="lg:col-span-6">
           <p className="hb-lead max-w-[46ch]">
             {HERO.lead}{' '}
-            <span className="font-medium text-hb-ink underline decoration-hb-signal decoration-2 underline-offset-[6px]">
+            <Link
+              href="/#work"
+              className="font-medium text-hb-ink underline decoration-hb-signal decoration-2 underline-offset-[6px] transition-colors hover:text-hb-signal"
+            >
               {HERO.proof}
-            </span>
+            </Link>
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Button size="lg">Start a project</Button>
-            <Button size="lg" variant="secondary">
+            <Button size="lg" href={START_HREF}>
+              Start a project
+            </Button>
+            <Button size="lg" variant="secondary" href="/#work">
               See RentRight
             </Button>
           </div>
@@ -167,12 +213,12 @@ export function Hero({ compact = false }: { compact?: boolean }) {
 
 /* ── Case study feature ───────────────────────────────────────────── */
 
-export function CaseStudyFeature() {
+export function CaseStudyFeature({ index = '01' }: { index?: string }) {
   return (
-    <section className="hb-container">
+    <div className="hb-container">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-6">
-        <div className="lg:col-span-5">
-          <SectionLabel index="01">Flagship</SectionLabel>
+        <div className="lg:col-span-6">
+          <SectionLabel index={index}>Flagship</SectionLabel>
           <RentRightAppIcon size={64} className="mt-8" />
           <h2 className="hb-display-2 mt-6">
             RentRight
@@ -187,37 +233,95 @@ export function CaseStudyFeature() {
             <Status tone="live">Live on App Store</Status>
             <Status tone="progress">Android next</Status>
           </div>
-          <Ledger rows={RENTRIGHT_FACTS} className="mt-10" />
-          <div className="mt-8">
-            <Button variant="ghost">Read the case study</Button>
-          </div>
         </div>
 
-        <div className="relative lg:col-span-7">
-          <div className="relative grid h-full place-items-center overflow-hidden rounded-hb-xl border border-hb-line bg-hb-muted px-6 py-12 md:px-12 md:py-16">
-            <div aria-hidden className="hb-grid-lines absolute inset-0 opacity-60" />
-            <div className="relative flex w-full items-end justify-center gap-5 md:gap-8">
-              <div className="hidden w-[44%] max-w-[250px] -rotate-[4deg] translate-y-6 sm:block">
-                <AppScreen screen={RENTRIGHT_APP.maintenance} width={250} />
-              </div>
-              <div className="w-[60%] max-w-[270px] sm:w-[48%]">
-                <AppScreen screen={RENTRIGHT_APP.unit} width={270} />
-              </div>
-            </div>
+        <div className="lg:col-span-5 lg:col-start-8 lg:self-end">
+          <Ledger rows={RENTRIGHT_FACTS} />
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            <Button variant="ghost" href="https://rentright.live" external>
+              Visit rentright.live
+            </Button>
+            <Button variant="ghost" href="https://apps.apple.com/app/id6803720232" external>
+              Get the iOS app
+            </Button>
           </div>
         </div>
       </div>
+
+      <RentRightStory className="mt-20 md:mt-28" />
 
       <div className="mt-20 md:mt-24">
         <JourneyRail milestones={RENTRIGHT_JOURNEY} />
       </div>
-    </section>
+    </div>
+  )
+}
+
+/* ── Proof points ─────────────────────────────────────────────────── */
+
+export function ProofPoints() {
+  return (
+    <ol className="grid border-t border-hb-line md:grid-cols-3">
+      {PROOF_POINTS.map((p, i) => (
+        <li
+          key={p.title}
+          className="hb-reveal flex flex-col border-b border-hb-line py-9 md:border-b-0 md:border-l md:px-8 md:py-12 md:first:border-l-0 md:first:pl-0"
+          style={{ ['--hb-delay' as string]: `${i * 90}ms` }}
+        >
+          <span className="hb-data text-hb-signal">0{i + 1}</span>
+          <h3 className="hb-h1 mt-8 max-w-[14ch]">{p.title}</h3>
+          <p className="hb-body mt-4 max-w-[38ch] flex-1">{p.detail}</p>
+          <p className="hb-label mt-8 border-t border-hb-line pt-4">{p.evidence}</p>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/* ── Writing ──────────────────────────────────────────────────────── */
+
+export type PostSummary = { slug: string; title: string; excerpt: string; date: string; readTime: string }
+
+export function PostList({ posts }: { posts: PostSummary[] }) {
+  return (
+    <ul className="border-t border-hb-line">
+      {posts.map((post) => (
+        <li key={post.slug}>
+          <Link
+            href={`/blog/${post.slug}`}
+            className="group grid gap-3 border-b border-hb-line py-8 md:grid-cols-12 md:gap-6"
+          >
+            <span className="hb-label md:col-span-3 md:pt-1.5">
+              {post.date} · {post.readTime}
+            </span>
+            <span className="md:col-span-8">
+              <span className="hb-h2 block transition-colors group-hover:text-hb-signal">{post.title}</span>
+              <span className="hb-body mt-3 line-clamp-2 block max-w-[62ch]">{post.excerpt}</span>
+            </span>
+            <span className="hidden justify-end md:col-span-1 md:flex md:pt-1.5">
+              <ArrowUpRight className="size-5 text-hb-ink-3 transition-[transform,color] duration-300 ease-hb group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-hb-signal" />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }
 
 /* ── Services ─────────────────────────────────────────────────────── */
 
 export function ServiceCard({ pkg }: { pkg: (typeof PACKAGES)[number] }) {
+  return (
+    <Link
+      href={START_HREF}
+      className="block h-full rounded-hb-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-hb-signal"
+    >
+      <ServiceCardBody pkg={pkg} />
+    </Link>
+  )
+}
+
+function ServiceCardBody({ pkg }: { pkg: (typeof PACKAGES)[number] }) {
   return (
     <Card interactive className="group flex h-full flex-col p-7 md:p-8">
       <div className="flex items-center justify-between">
@@ -336,13 +440,84 @@ export function CtaBand() {
   )
 }
 
+/* ── Start a project ──────────────────────────────────────────────── */
+
+const NEXT_STEPS = [
+  'We read your brief and reply by email.',
+  'A short call to find the smallest version of the business worth launching.',
+  'A written plan with the scope, the timeline and the price.',
+]
+
+export function StartProject({ index = '06' }: { index?: string }) {
+  return (
+    <div className="hb-container">
+      <div className="grid gap-14 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-5">
+          <SectionLabel index={index}>Start a project</SectionLabel>
+          <h2 className="hb-display-2 mt-6">
+            Let&apos;s build yours
+            <Period />
+          </h2>
+          <p className="hb-lead mt-6 max-w-[40ch]">
+            Tell us what you&apos;re building and where you are with it. We&apos;ll come back with a plan.
+          </p>
+          <p className="hb-label mt-12">What happens next</p>
+          <ol className="mt-5 border-t border-hb-line">
+            {NEXT_STEPS.map((step, i) => (
+              <li key={step} className="grid grid-cols-[2.5rem_1fr] gap-2 border-b border-hb-line py-4">
+                <span className="hb-data text-hb-ink-3">0{i + 1}</span>
+                <span className="text-[15px] leading-[1.5] text-hb-ink">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="hb-small mt-8">
+            Prefer email?{' '}
+            <a
+              href={`mailto:${CONTACT.email}`}
+              className="font-medium text-hb-ink underline decoration-hb-line-strong underline-offset-4 transition-colors hover:decoration-hb-signal"
+            >
+              {CONTACT.email}
+            </a>
+          </p>
+        </div>
+        <div className="lg:col-span-6 lg:col-start-7">
+          <StartProjectForm email={CONTACT.email} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* ── Footer ───────────────────────────────────────────────────────── */
 
+export const CONTACT = {
+  email: 'hello@highbee.dev',
+  linkedin: 'https://linkedin.com/in/highbee',
+  github: 'https://github.com/highbee808',
+}
+
 export function SiteFooter() {
-  const cols = [
-    { title: 'Studio', links: ['Work', 'Services', 'Process', 'About'] },
-    { title: 'Writing', links: ['Blog'] },
-    { title: 'Contact', links: ['Start a project', 'Email', 'LinkedIn', 'GitHub'] },
+  const cols: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+    {
+      title: 'Studio',
+      links: NAV_LINKS,
+    },
+    {
+      title: 'Work',
+      links: [
+        { label: 'RentRight', href: 'https://rentright.live', external: true },
+        ...OPEN_SOURCE.map((p) => ({ label: p.name, href: p.live, external: true })),
+      ],
+    },
+    {
+      title: 'Contact',
+      links: [
+        { label: 'Start a project', href: START_HREF },
+        { label: 'Email', href: `mailto:${CONTACT.email}`, external: true },
+        { label: 'LinkedIn', href: CONTACT.linkedin, external: true },
+        { label: 'GitHub', href: CONTACT.github, external: true },
+      ],
+    },
   ]
   return (
     <footer className="hb-container pb-10 pt-20">
@@ -358,8 +533,20 @@ export function SiteFooter() {
             <p className="hb-label">{c.title}</p>
             <ul className="mt-4 space-y-2.5">
               {c.links.map((l) => (
-                <li key={l} className="text-[14px] text-hb-ink">
-                  {l}
+                <li key={l.label}>
+                  {l.external ? (
+                    <a
+                      href={l.href}
+                      {...(l.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                      className="text-[14px] text-hb-ink transition-colors hover:text-hb-signal"
+                    >
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link href={l.href} className="text-[14px] text-hb-ink transition-colors hover:text-hb-signal">
+                      {l.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -367,7 +554,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="mt-16 flex flex-wrap items-center justify-between gap-4 hb-label">
-        <span>© 2026 Highbee · Lagos, Nigeria</span>
+        <span>© {new Date().getFullYear()} Highbee · Lagos, Nigeria</span>
         <span className="inline-flex items-center gap-2">
           <span className="hb-dot !size-1.5" /> Built on the Highbee system
         </span>

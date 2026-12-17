@@ -8,12 +8,14 @@ import { StickyHeader } from '@/components/ui/sticky-header'
 
 export function SiteChrome() {
   const pathname = usePathname()
-  const isDiscoveryRoute = pathname.startsWith('/discovery')
-  // Pages built on the new Highbee design system bring their own chrome.
-  const isDesignSystemRoute = pathname.startsWith('/style-guide')
-
-  if (isDiscoveryRoute || isDesignSystemRoute) {
+  if (pathname.startsWith('/discovery') || pathname.startsWith('/style-guide')) {
     return null
+  }
+
+  // The homepage is built on the new design system and brings its own header;
+  // it shares the chat assistant, which is styled with the same tokens.
+  if (pathname === '/') {
+    return <ChatWidget />
   }
 
   return (

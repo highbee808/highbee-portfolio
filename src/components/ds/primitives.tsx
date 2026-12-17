@@ -91,6 +91,7 @@ export function Button({
   external = false,
   className,
   type = 'button',
+  disabled = false,
 }: {
   children: ReactNode
   href?: string
@@ -99,6 +100,7 @@ export function Button({
   external?: boolean
   className?: string
   type?: 'button' | 'submit'
+  disabled?: boolean
 }) {
   const base =
     'inline-flex items-center justify-center whitespace-nowrap rounded-full font-hb font-medium tracking-[-0.01em] select-none'
@@ -159,7 +161,7 @@ export function Button({
   }
 
   return (
-    <button type={type} className={classes}>
+    <button type={type} disabled={disabled} className={cx(classes, 'disabled:cursor-wait disabled:opacity-60')}>
       {content}
     </button>
   )
@@ -312,6 +314,11 @@ export function Field({
   multiline = false,
   placeholder,
   error,
+  name,
+  type = 'text',
+  required = false,
+  autoComplete,
+  maxLength,
 }: {
   label: string
   hint?: string
@@ -319,29 +326,46 @@ export function Field({
   multiline?: boolean
   placeholder?: string
   error?: string
+  name?: string
+  type?: 'text' | 'email' | 'tel' | 'url'
+  required?: boolean
+  autoComplete?: string
+  maxLength?: number
 }) {
+  const note = error || hint ? `${id}-note` : undefined
+  const shared = {
+    id,
+    name,
+    placeholder,
+    required,
+    maxLength,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': note,
+  }
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-[13px] font-medium text-hb-ink">
         {label}
       </label>
       {multiline ? (
-        <textarea id={id} rows={4} placeholder={placeholder} className={cx(fieldBase, 'resize-none py-3')} />
+        <textarea {...shared} rows={4} className={cx(fieldBase, 'resize-none py-3', error && '!border-hb-signal')} />
       ) : (
         <input
-          id={id}
-          placeholder={placeholder}
-          aria-invalid={error ? true : undefined}
+          {...shared}
+          type={type}
+          autoComplete={autoComplete}
           className={cx(fieldBase, 'h-12', error && '!border-hb-signal')}
         />
       )}
       {error ? (
-        <span className="flex items-center gap-2 text-[13px] text-hb-ink">
+        <span id={note} className="flex items-center gap-2 text-[13px] text-hb-ink">
           <Dot className="!size-1.5" />
           {error}
         </span>
       ) : hint ? (
-        <span className="text-[13px] text-hb-ink-2">{hint}</span>
+        <span id={note} className="text-[13px] text-hb-ink-2">
+          {hint}
+        </span>
       ) : null}
     </div>
   )

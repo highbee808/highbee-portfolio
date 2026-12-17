@@ -1,102 +1,90 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { X, Send } from 'lucide-react'
-import Image from 'next/image'
-import { ChatMessage } from './chat-message'
-
-interface Message {
-  role: 'user' | 'assistant'
-  content: string
-}
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowUp, X } from 'lucide-react'
+import { Wordmark } from '@/components/ds/primitives'
+import { ChatMessage, type ChatTurn } from './chat-message'
 
 interface StoredChat {
-  messages: Message[]
+  messages: ChatTurn[]
   timestamp: number
 }
 
-const CHAT_STORAGE_KEY = 'highbee_chat_history'
+// v2: conversations held under the old key were answered from the old brief.
+const CHAT_STORAGE_KEY = 'highbee_chat_v2'
 const CHAT_EXPIRY_DAYS = 7
 
-interface ChatWindowProps {
-  onClose: () => void
+const WELCOME: ChatTurn = {
+  role: 'assistant',
+  content:
+    "Hi, I'm Highbee's assistant. Ask me about the four packages, how a project runs, or RentRight, the company we built for ourselves.",
 }
 
-const WELCOME_MESSAGE = "Hi! I'm the AI assistant for Highbee Agency. We build web apps, mobile apps, AI solutions, and brands. How can I help you today?"
-
-const QUICK_QUESTIONS = [
-  "What services do you offer?",
-  "I need a mobile app",
-  "I want to start a project",
+const SUGGESTIONS = [
+  'What can Highbee build for me?',
+  'How is the price set?',
+  'Tell me about RentRight',
+  'I want to start a project',
 ]
 
-function loadStoredMessages(): Message[] {
-  if (typeof window === 'undefined') return [{ role: 'assistant', content: WELCOME_MESSAGE }]
+const OFFLINE =
+  "Sorry, I can't answer right now. You can send a brief from the Start a project form, or email hello@highbee.dev."
 
+function loadStoredMessages(): ChatTurn[] {
+  if (typeof window === 'undefined') return [WELCOME]
   try {
     const stored = localStorage.getItem(CHAT_STORAGE_KEY)
-    if (!stored) return [{ role: 'assistant', content: WELCOME_MESSAGE }]
-
+    if (!stored) return [WELCOME]
     const parsed: StoredChat = JSON.parse(stored)
-    const daysSinceChat = (Date.now() - parsed.timestamp) / (1000 * 60 * 60 * 24)
-
-    if (daysSinceChat > CHAT_EXPIRY_DAYS) {
+    const days = (Date.now() - parsed.timestamp) / (1000 * 60 * 60 * 24)
+    if (days > CHAT_EXPIRY_DAYS || !Array.isArray(parsed.messages) || parsed.messages.length === 0) {
       localStorage.removeItem(CHAT_STORAGE_KEY)
-      return [{ role: 'assistant', content: WELCOME_MESSAGE }]
+      return [WELCOME]
     }
-
-    return parsed.messages.length > 0 ? parsed.messages : [{ role: 'assistant', content: WELCOME_MESSAGE }]
+    return parsed.messages
   } catch {
-    return [{ role: 'assistant', content: WELCOME_MESSAGE }]
+    return [WELCOME]
   }
 }
 
-// Parse lead data from AI response
-function parseLeadData(content: string): { name: string; email: string; projectType: string; description: string } | null {
-  const match = content.match(/\[LEAD_CAPTURED\]([\s\S]*?)\[\/LEAD_CAPTURED\]/)
-  if (!match) return null
+interface Lead {
+  name: string
+  email: string
+  projectType: string
+  description: string
+}
 
-  const data = match[1]
-  const nameMatch = data.match(/name:\s*(.+)/)
-  const emailMatch = data.match(/email:\s*(.+)/)
-  const projectTypeMatch = data.match(/projectType:\s*(.+)/)
-  const descriptionMatch = data.match(/description:\s*(.+)/)
+/** Reads the lead block the assistant adds once it has a name and email. */
+function parseLead(content: string): Lead | null {
+  const block = content.match(/\[LEAD_CAPTURED\]([\s\S]*?)\[\/LEAD_CAPTURED\]/)?.[1]
+  if (!block) return null
 
-  if (!nameMatch || !emailMatch || !projectTypeMatch || !descriptionMatch) return null
+  const field = (key: string) => block.match(new RegExp(`${key}:\\s*(.+)`))?.[1].trim() ?? ''
+  const lead = {
+    name: field('name'),
+    email: field('email'),
+    projectType: field('projectType'),
+    description: field('description'),
+  }
 
-  const name = nameMatch[1].trim()
-  const email = emailMatch[1].trim()
-  const projectType = projectTypeMatch[1].trim()
-  const description = descriptionMatch[1].trim()
-
-  // Validate: reject if contains placeholder text or invalid email
-  const hasPlaceholder = [name, email, projectType, description].some(
-    val => val.includes('{') || val.includes('}') || val.toLowerCase().includes('their ')
+  const placeholder = Object.values(lead).some(
+    (v) => !v || v.includes('{') || v.includes('}') || v.toLowerCase().startsWith('their ')
   )
-  const hasValidEmail = email.includes('@') && email.includes('.')
-
-  if (hasPlaceholder || !hasValidEmail) {
-    console.warn('[Chat] Invalid lead data - contains placeholders or invalid email:', { name, email })
-    return null
-  }
-
-  return { name, email, projectType, description }
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email)
+  return placeholder || !validEmail ? null : lead
 }
 
-// Strip lead marker from message for display (including malformed/incomplete markers)
-function stripLeadMarker(content: string): string {
+/** Removes lead blocks, including half-written ones, before a reply is shown. */
+function stripLead(content: string) {
   return content
-    .replace(/\[LEAD_CAPTURED\][\s\S]*?\[\/LEAD_CAPTURED\]/g, '') // Complete markers
-    .replace(/\[LEAD_CAPTURED\][\s\S]*/g, '')                      // Incomplete opening marker
-    .replace(/\[\/LEAD_CAPTURED\]/g, '')                           // Orphan closing tag
-    .replace(/\[\/LEAD[^\]]*\]/g, '')                              // Malformed closing like [/LEAD]
-    .replace(/\[LEAD[^\]]*\]/g, '')                                // Malformed opening like [LEAD]
+    .replace(/\[LEAD_CAPTURED\][\s\S]*?\[\/LEAD_CAPTURED\]/g, '')
+    .replace(/\[LEAD_CAPTURED\][\s\S]*/g, '')
+    .replace(/\[\/?LEAD[^\]]*\]/g, '')
     .trim()
 }
 
-// Send lead email via contact API
-async function sendLeadEmail(lead: { name: string; email: string; projectType: string; description: string }) {
+async function sendLead(lead: Lead) {
   try {
     const response = await fetch('/api/contact', {
       method: 'POST',
@@ -104,218 +92,178 @@ async function sendLeadEmail(lead: { name: string; email: string; projectType: s
       body: JSON.stringify({
         name: lead.name,
         email: lead.email,
-        projectType: lead.projectType,
-        budget: 'Chat Lead',
-        message: `[Chat Lead]\n\nDescription: ${lead.description}\n\n---\nCaptured via AI chat widget.`,
+        stage: 'From the site chat',
+        needs: lead.projectType ? [lead.projectType] : [],
+        message: `${lead.description}\n\nCaptured by the chat assistant on highbee.dev.`,
       }),
     })
-
-    if (!response.ok) {
-      console.error('[Chat] Lead email failed:', response.status)
-      return
-    }
-    console.log('[Chat] Lead email sent successfully')
+    if (!response.ok) console.error('[chat] Lead email failed:', response.status)
   } catch (error) {
-    console.error('[Chat] Failed to send lead email:', error)
+    console.error('[chat] Lead email failed:', error)
   }
 }
 
-export function ChatWindow({ onClose }: ChatWindowProps) {
-  const [messages, setMessages] = useState<Message[]>(() => loadStoredMessages())
+export function ChatWindow({ onClose }: { onClose: () => void }) {
+  const [messages, setMessages] = useState<ChatTurn[]>(() => loadStoredMessages())
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const reduceMotion = useReducedMotion()
 
-  // Lock body scroll when chat is open (prevents scroll conflict on mobile)
+  // Full-screen on phones: lock the page behind it. Desktop keeps scrolling.
   useEffect(() => {
+    if (!window.matchMedia('(max-width: 639px)').matches) {
+      inputRef.current?.focus()
+      return
+    }
+    const previous = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = ''
+      document.body.style.overflow = previous
     }
   }, [])
 
-  // Save messages to localStorage when they change
   useEffect(() => {
-    if (messages.length <= 1) return // Don't save if only welcome message
-
-    const chatData: StoredChat = {
-      messages,
-      timestamp: Date.now()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
     }
-    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatData))
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  useEffect(() => {
+    if (messages.length <= 1) return
+    const stored: StoredChat = { messages, timestamp: Date.now() }
+    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(stored))
   }, [messages])
 
-  const clearChat = () => {
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    el.scrollTo({ top: el.scrollHeight, behavior: messages.length > 1 ? 'smooth' : 'auto' })
+  }, [messages, isLoading])
+
+  const startOver = () => {
     localStorage.removeItem(CHAT_STORAGE_KEY)
-    setMessages([{ role: 'assistant', content: WELCOME_MESSAGE }])
+    setMessages([WELCOME])
+    inputRef.current?.focus()
   }
 
-  // Scroll to top on mount to show welcome message and quick options
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({ top: 0 })
-    }
-  }, [])
+  const send = async (text?: string) => {
+    const content = (text ?? input).trim()
+    if (!content || isLoading) return
 
-  // Auto-scroll to bottom when new messages are added (after initial load)
-  useEffect(() => {
-    if (scrollRef.current && messages.length > 1) {
-      scrollRef.current.scrollTo({
-        top: scrollRef.current.scrollHeight,
-        behavior: 'smooth',
-      })
-    }
-  }, [messages])
-
-  const handleSend = async (text?: string) => {
-    const messageText = text || input.trim()
-    if (!messageText || isLoading) return
-
-    const userMessage: Message = { role: 'user', content: messageText }
-    setMessages((prev) => [...prev, userMessage])
+    const next: ChatTurn[] = [...messages, { role: 'user', content }]
+    setMessages(next)
     setInput('')
     setIsLoading(true)
 
+    let reply = OFFLINE
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [...messages, userMessage].map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-        }),
+        body: JSON.stringify({ messages: next }),
       })
-
-      if (!response.ok) throw new Error('Failed to fetch')
-
-      const data = await response.json()
-      const assistantMessage = data.message
-
-      // Check for lead capture marker and send email
-      const leadData = parseLeadData(assistantMessage)
-      if (leadData) {
-        sendLeadEmail(leadData)
+      const data = await response.json().catch(() => null)
+      if (response.ok && typeof data?.message === 'string') {
+        const lead = parseLead(data.message)
+        if (lead) void sendLead(lead)
+        reply = stripLead(data.message) || OFFLINE
       }
-
-      // Strip the lead marker from the displayed message
-      const displayMessage = stripLeadMarker(assistantMessage)
-
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', content: displayMessage },
-      ])
     } catch (error) {
-      console.error('Chat error:', error)
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: "Sorry, I'm having trouble connecting right now. Please try the contact form or email hello@highbee.dev directly!",
-        },
-      ])
-    } finally {
-      setIsLoading(false)
+      console.error('[chat] Request failed:', error)
     }
+
+    setMessages((prev) => [...prev, { role: 'assistant', content: reply }])
+    setIsLoading(false)
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSend()
-    }
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    void send()
   }
 
   return (
-    <>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 20 }}
-        transition={{ type: 'tween', duration: 0.2 }}
-        className="fixed z-50 inset-0 md:inset-auto md:bottom-24 md:right-6 md:w-[380px] md:h-[550px] rounded-none md:rounded-2xl overflow-hidden flex flex-col bg-elevated border-0 md:border md:border-ink/10 shadow-2xl shadow-black/50"
-      >
+    <motion.div
+      role="dialog"
+      aria-label="Chat with Highbee"
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+      transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+      style={{ transformOrigin: 'bottom right' }}
+      className="hb fixed inset-0 z-[60] flex h-[100dvh] flex-col overflow-hidden bg-hb-canvas text-hb-ink print:hidden sm:inset-auto sm:bottom-[88px] sm:right-6 sm:h-[min(620px,calc(100dvh-120px))] sm:w-[400px] sm:rounded-hb-lg sm:border sm:border-hb-line-strong sm:shadow-[var(--hb-shadow-lg)]"
+    >
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-ink/10 bg-gradient-to-r from-red-600/10 to-red-700/10">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-brand/50">
-              <Image
-                src="/images/profile-cartoon.png"
-                alt="Highbee"
-                width={40}
-                height={40}
-                className="object-cover"
-              />
-            </div>
-            <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-elevated" />
+      <div className="flex items-start justify-between gap-4 border-b border-hb-line px-5 pb-4 pt-[max(16px,env(safe-area-inset-top))] sm:pt-4">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-2.5">
+            <Wordmark size="sm" />
+            <span className="hb-label">Assistant</span>
           </div>
-          <div>
-            <p className="font-semibold text-ink text-sm">Highbee Agency</p>
-            <p className="text-xs text-ink/50">AI Assistant</p>
-          </div>
+          <p className="mt-1.5 text-[13px] leading-snug text-hb-ink-3">
+            AI answers. Ibrahim reads every brief.
+          </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
           {messages.length > 1 && (
             <button
-              onClick={clearChat}
-              className="text-xs text-ink/40 hover:text-ink/60 transition-colors px-2 py-1"
-              title="Start new conversation"
+              type="button"
+              onClick={startOver}
+              className="h-9 rounded-full px-3 text-[13px] font-medium text-hb-ink-2 transition-colors hover:bg-hb-muted hover:text-hb-ink"
             >
-              New chat
+              Start over
             </button>
           )}
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-ink/5 hover:bg-ink/10 flex items-center justify-center text-ink/60 hover:text-ink transition-colors"
+            aria-label="Close chat"
+            className="grid h-9 w-9 place-items-center rounded-full border border-hb-line text-hb-ink-2 transition-colors hover:border-hb-line-strong hover:text-hb-ink"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
       </div>
 
-      {/* Messages */}
+      {/* Conversation */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto p-4 space-y-4 chat-scrollbar overscroll-contain"
+        role="log"
+        aria-live="polite"
+        aria-busy={isLoading}
+        className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-5 py-5"
       >
-        {messages.map((msg, i) => (
-          <ChatMessage key={i} message={msg} />
+        {messages.map((m, i) => (
+          <ChatMessage key={i} message={m} onNavigate={onClose} />
         ))}
 
         {isLoading && (
-          <div className="flex gap-3">
-            <div className="w-8 h-8 rounded-full overflow-hidden border border-brand/50 flex-shrink-0">
-              <Image
-                src="/images/profile-cartoon.png"
-                alt="Highbee"
-                width={32}
-                height={32}
-                className="object-cover"
-              />
-            </div>
-            <div className="bg-ink/10 rounded-2xl rounded-tl-md px-4 py-3">
-              <div className="flex gap-1.5">
-                <span className="w-2 h-2 bg-ink/40 rounded-full animate-bounce" />
-                <span className="w-2 h-2 bg-ink/40 rounded-full animate-bounce [animation-delay:0.1s]" />
-                <span className="w-2 h-2 bg-ink/40 rounded-full animate-bounce [animation-delay:0.2s]" />
-              </div>
+          <div className="flex justify-start" aria-label="Highbee is typing">
+            <div className="flex items-center gap-1.5 rounded-hb-md rounded-bl-hb-xs border border-hb-line bg-hb-surface px-4 py-3.5">
+              {[0, 150, 300].map((delay) => (
+                <span
+                  key={delay}
+                  className="h-1.5 w-1.5 rounded-full bg-hb-ink-3 motion-safe:animate-pulse"
+                  style={{ animationDelay: `${delay}ms` }}
+                />
+              ))}
             </div>
           </div>
         )}
 
-        {/* Quick questions - show only if few messages */}
-        {messages.length <= 2 && !isLoading && (
-          <div className="pt-2 space-y-2">
-            <p className="text-xs text-ink/40">Quick questions:</p>
+        {messages.length === 1 && !isLoading && (
+          <div className="pt-3">
+            <p className="hb-label mb-3">Try asking</p>
             <div className="flex flex-wrap gap-2">
-              {QUICK_QUESTIONS.map((q) => (
+              {SUGGESTIONS.map((q) => (
                 <button
                   key={q}
-                  onClick={() => handleSend(q)}
-                  className="text-xs px-3 py-1.5 rounded-full bg-ink/5 text-ink/70 hover:bg-red-600/20 hover:text-brand transition-colors border border-ink/10"
+                  type="button"
+                  onClick={() => void send(q)}
+                  className="rounded-full border border-hb-line-strong px-3.5 py-2 text-left text-[13px] font-medium text-hb-ink transition-colors hover:border-hb-ink hover:bg-hb-muted"
                 >
                   {q}
                 </button>
@@ -325,31 +273,34 @@ export function ChatWindow({ onClose }: ChatWindowProps) {
         )}
       </div>
 
-      {/* Input */}
-      <div className="p-4 border-t border-ink/10">
-        <div className="flex gap-2">
-          <input
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Ask me anything..."
-            disabled={isLoading}
-            className="flex-1 bg-ink/5 border border-ink/10 rounded-xl px-4 py-3 text-base md:text-sm text-white placeholder:text-ink/30 focus:outline-none focus:border-brand/50 disabled:opacity-50 transition-colors"
-            style={{ touchAction: 'manipulation' }}
-          />
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => handleSend()}
-            disabled={isLoading || !input.trim()}
-            className="w-12 h-12 rounded-xl bg-gradient-to-r from-red-600 to-red-700 flex items-center justify-center text-white disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-          >
-            <Send className="w-5 h-5" />
-          </motion.button>
-        </div>
-      </div>
-      </motion.div>
-    </>
+      {/* Composer */}
+      <form
+        onSubmit={onSubmit}
+        className="flex items-center gap-2 border-t border-hb-line px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-4 sm:pb-4 sm:pt-4"
+      >
+        <label htmlFor="chat-input" className="sr-only">
+          Your message
+        </label>
+        <input
+          id="chat-input"
+          ref={inputRef}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Ask a question"
+          maxLength={2000}
+          autoComplete="off"
+          enterKeyHint="send"
+          className="h-12 min-w-0 flex-1 rounded-full border border-hb-line-strong bg-hb-surface px-4 text-base text-hb-ink outline-none transition-colors placeholder:text-hb-ink-3 focus:border-hb-ink sm:text-sm"
+        />
+        <button
+          type="submit"
+          disabled={isLoading || !input.trim()}
+          aria-label="Send"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-hb-ink text-hb-on-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-30"
+        >
+          <ArrowUp className="h-5 w-5" aria-hidden />
+        </button>
+      </form>
+    </motion.div>
   )
 }

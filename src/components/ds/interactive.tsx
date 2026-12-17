@@ -214,8 +214,31 @@ export function RevealObserver() {
 
 /* ── Choice chips ─────────────────────────────────────────────────── */
 
-export function ChoiceGroup({ label, options }: { label: string; options: string[] }) {
-  const [picked, setPicked] = useState<string[]>([options[1]])
+/**
+ * Pill choices. Uncontrolled by default (the style guide demo); pass
+ * `value` and `onChange` to drive it from a form. `single` keeps one pick.
+ */
+export function ChoiceGroup({
+  label,
+  options,
+  value,
+  onChange,
+  single = false,
+}: {
+  label: string
+  options: string[]
+  value?: string[]
+  onChange?: (next: string[]) => void
+  single?: boolean
+}) {
+  const [inner, setInner] = useState<string[]>([options[1]])
+  const picked = value ?? inner
+  const toggle = (option: string) => {
+    const on = picked.includes(option)
+    const next = single ? [option] : on ? picked.filter((o) => o !== option) : [...picked, option]
+    if (onChange) onChange(next)
+    else setInner(next)
+  }
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-3 text-[13px] font-medium text-hb-ink">{label}</legend>
@@ -227,7 +250,7 @@ export function ChoiceGroup({ label, options }: { label: string; options: string
               key={option}
               type="button"
               aria-pressed={on}
-              onClick={() => setPicked((p) => (on ? p.filter((o) => o !== option) : [...p, option]))}
+              onClick={() => toggle(option)}
               className={cx(
                 'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-[14px] transition-[background-color,border-color,color] duration-200 ease-hb',
                 on
