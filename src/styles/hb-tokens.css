@@ -42,15 +42,9 @@
 
   --hb-switch-x: 0%;
 
-  /* RentRight product imagery, adaptive variant */
-  --rr-a-bg: #fafaf8;
-  --rr-a-card: #ffffff;
-  --rr-a-ink: #0f172a;
-  --rr-a-muted: #64748b;
-  --rr-a-line: #e2e8f0;
-  --rr-a-green: #008751;
-  --rr-a-green-soft: #e6f4ec;
-  --rr-a-on-green: #ffffff;
+  /* Theme-paired product screenshots: which of the pair shows */
+  --hb-show-light: block;
+  --hb-show-dark: none;
 
   color-scheme: light;
 }
@@ -82,14 +76,8 @@
 
   --hb-switch-x: 100%;
 
-  --rr-a-bg: #000000;
-  --rr-a-card: #0e0e0e;
-  --rr-a-ink: #f8fafc;
-  --rr-a-muted: #94a3b8;
-  --rr-a-line: rgba(255, 255, 255, 0.1);
-  --rr-a-green: #1fb26b;
-  --rr-a-green-soft: rgba(31, 178, 107, 0.14);
-  --rr-a-on-green: #000000;
+  --hb-show-light: none;
+  --hb-show-dark: block;
 
   color-scheme: dark;
 }
@@ -391,33 +379,15 @@ body {
   }
 
   /* =====================================================================
-     Product imagery: RentRight keeps its own palette inside device frames.
-     The Highbee frame around it stays monochrome.
+     Product screenshots. A light/dark pair follows the nearest
+     [data-theme], so a forced-theme subtree shows the matching shot.
      ===================================================================== */
-  .rr {
-    --rr-bg: #fafaf8;
-    --rr-card: #ffffff;
-    --rr-ink: #0f172a;
-    --rr-muted: #64748b;
-    --rr-line: #e2e8f0;
-    --rr-green: #008751;
-    --rr-green-soft: #e6f4ec;
-    --rr-on-green: #ffffff;
-    background: var(--rr-bg);
-    color: var(--rr-ink);
-    font-family: var(--font-rr), ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.01em;
+  .hb-when-light {
+    display: var(--hb-show-light);
   }
 
-  .rr.rr-adaptive {
-    --rr-bg: var(--rr-a-bg);
-    --rr-card: var(--rr-a-card);
-    --rr-ink: var(--rr-a-ink);
-    --rr-muted: var(--rr-a-muted);
-    --rr-line: var(--rr-a-line);
-    --rr-green: var(--rr-a-green);
-    --rr-green-soft: var(--rr-a-green-soft);
-    --rr-on-green: var(--rr-a-on-green);
+  .hb-when-dark {
+    display: var(--hb-show-dark);
   }
 
   /* Primary button on an inverted (ink) band */

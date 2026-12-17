@@ -15,8 +15,16 @@ import {
   Status,
   Wordmark,
 } from '@/components/ds/primitives'
-import { Browser, Phone } from '@/components/ds/frames'
-import { ReceiptScreen, RentRecordScreen, RentRightWebHero } from '@/components/ds/rentright-mocks'
+import {
+  AppScreen,
+  RENTRIGHT_APP,
+  RENTRIGHT_WEB,
+  RentRightAppIcon,
+  RentRightMark,
+  Screenshot,
+  WebScreen,
+  type Screen,
+} from '@/components/ds/rentright'
 import { JourneyRail } from '@/components/ds/journey'
 import {
   ChoiceGroup,
@@ -55,6 +63,7 @@ const NAV = [
   ['layout', 'Layout'],
   ['components', 'Components'],
   ['patterns', 'Patterns'],
+  ['screens', 'Screens'],
   ['motion', 'Motion'],
   ['voice', 'Voice'],
 ] as const
@@ -741,21 +750,15 @@ export default function StyleGuidePage() {
             {/* Frames */}
             <ComponentBlock
               title="Device frames"
-              note="Product screens are rebuilt in code, so they're sharp at any size and follow the theme. The product keeps its own colours; the frame stays monochrome."
+              note="Real screenshots in a monochrome frame. Switch the theme: the web shot is a light and dark pair and follows it. The phone frame adds a Dynamic Island only when the screenshot has none."
             >
               <div className="grid items-center gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-7">
-                  <Browser url="rentright.live">
-                    <RentRightWebHero />
-                  </Browser>
+                  <WebScreen screen={RENTRIGHT_WEB.tenantHome} sizes="(min-width: 1024px) 560px, 100vw" />
                 </div>
                 <div className="flex justify-center gap-5 lg:col-span-5">
-                  <Phone width={220}>
-                    <RentRecordScreen />
-                  </Phone>
-                  <Phone width={220} className="hidden sm:block">
-                    <ReceiptScreen />
-                  </Phone>
+                  <AppScreen screen={RENTRIGHT_APP.shortlets} width={220} />
+                  <AppScreen screen={RENTRIGHT_APP.signIn} width={220} className="hidden sm:block" />
                 </div>
               </div>
             </ComponentBlock>
@@ -815,11 +818,93 @@ export default function StyleGuidePage() {
           <SiteFooter />
         </section>
 
+        {/* ── Screens ───────────────────────────────────────────── */}
+        <section id="screens" className="scroll-mt-20 pt-[var(--hb-section)]">
+          <div className="hb-container">
+            <SectionHeader
+              index="08"
+              label="Screens"
+              title={
+                <>
+                  Show the real thing
+                  <Period />
+                </>
+              }
+              lead="Every product image is a screenshot of the live product: rentright.live and the iOS app. Nothing is redrawn, and the client's logo is their own file."
+            />
+
+            <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {SCREEN_RULES.map(([title, detail]) => (
+                <Card key={title} className="p-6">
+                  <p className="text-[15px] font-medium text-hb-ink">{title}</p>
+                  <p className="hb-small mt-2">{detail}</p>
+                </Card>
+              ))}
+            </div>
+
+            <ComponentBlock
+              title="RentRight brand"
+              note="Taken from the RentRight repo, never redrawn: the mark from public/brand and the icon the App Store shows."
+            >
+              <div className="flex flex-wrap items-end gap-10">
+                <figure className="flex flex-col items-start gap-4">
+                  <div className="flex items-end gap-5">
+                    <RentRightAppIcon size={96} />
+                    <RentRightAppIcon size={64} />
+                    <RentRightAppIcon size={40} />
+                  </div>
+                  <figcaption className="hb-label">App icon</figcaption>
+                </figure>
+                <figure className="flex flex-col items-start gap-4">
+                  <div className="flex items-end gap-6 text-hb-ink">
+                    <RentRightMark className="h-24" />
+                    <RentRightMark className="h-16 text-[#008751]" />
+                    <RentRightMark className="h-10" />
+                  </div>
+                  <figcaption className="hb-label">Mark, in ink or RentRight green</figcaption>
+                </figure>
+              </div>
+            </ComponentBlock>
+
+            <ComponentBlock
+              title="Web app"
+              note="Captured at 1440 × 900 from the demo accounts, saved 2400 wide. The landlord set shows some launch-test entries; prefer the tenant set on public pages."
+            >
+              <div className="grid gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+                {WEB_LIBRARY.map(([label, screen, flag]) => (
+                  <ScreenTile key={screen.src} label={label} file={screen.src} flag={flag}>
+                    <div className="aspect-[2400/1416] overflow-hidden rounded-hb-sm border border-hb-line bg-hb-surface">
+                      <Screenshot
+                        screen={screen}
+                        sizes="(min-width: 1280px) 300px, (min-width: 640px) 45vw, 100vw"
+                        cover
+                      />
+                    </div>
+                  </ScreenTile>
+                ))}
+              </div>
+            </ComponentBlock>
+
+            <ComponentBlock
+              title="iPhone app"
+              note="App Store build screenshots at full device resolution. Only screens with clean demo data are kept."
+            >
+              <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-6">
+                {APP_LIBRARY.map(([label, screen]) => (
+                  <ScreenTile key={screen.src} label={label} file={screen.src}>
+                    <AppScreen screen={screen} width={160} />
+                  </ScreenTile>
+                ))}
+              </div>
+            </ComponentBlock>
+          </div>
+        </section>
+
         {/* ── Motion ────────────────────────────────────────────── */}
         <section id="motion" className="scroll-mt-20 pt-[var(--hb-section)]">
           <div className="hb-container">
             <SectionHeader
-              index="08"
+              index="09"
               label="Motion"
               title={
                 <>
@@ -875,7 +960,7 @@ export default function StyleGuidePage() {
         <section id="voice" className="scroll-mt-20 pt-[var(--hb-section)]">
           <div className="hb-container">
             <SectionHeader
-              index="09"
+              index="10"
               label="Voice"
               title={
                 <>
@@ -960,6 +1045,60 @@ export default function StyleGuidePage() {
 }
 
 /* ── Local helpers ────────────────────────────────────────────────── */
+
+const SCREEN_RULES = [
+  ['Real screens only', 'Capture the live product with demo data. Never redraw a screen or swap in a stand-in logo.'],
+  ['Sharp at any size', 'Web at 1440 × 900, saved 2400 wide. iPhone at full device resolution.'],
+  ['Pair light and dark', 'When the product has a dark mode, capture both. The pair follows the site theme.'],
+  ['Product colours stay', "RentRight's green lives inside the frame. The frame around it stays monochrome."],
+] as const
+
+/** A single theme's shot, for the library (the pair is listed as two). */
+const solo = (screen: Screen, src = screen.src): Screen => ({ ...screen, src, dark: undefined })
+
+const WEB_LIBRARY: [string, Screen, string?][] = [
+  ['Tenant home', solo(RENTRIGHT_WEB.tenantHome)],
+  ['Tenant home, dark', solo(RENTRIGHT_WEB.tenantHome, RENTRIGHT_WEB.tenantHome.dark)],
+  ['Payments & receipts', RENTRIGHT_WEB.tenantPayments],
+  ['Tenant maintenance', RENTRIGHT_WEB.tenantMaintenance],
+  ['Receipt', RENTRIGHT_WEB.receipt],
+  ['Rent records', RENTRIGHT_WEB.records],
+  ['Landlord overview', RENTRIGHT_WEB.overview, 'Test entries'],
+  ['Properties', RENTRIGHT_WEB.properties, 'Test entries'],
+  ['Landlord maintenance', RENTRIGHT_WEB.maintenance, 'Test entries'],
+]
+
+const APP_LIBRARY: [string, Screen][] = [
+  ['Landlord home', RENTRIGHT_APP.home],
+  ['Unit record', RENTRIGHT_APP.unit],
+  ['Units', RENTRIGHT_APP.units],
+  ['Maintenance', RENTRIGHT_APP.maintenance],
+  ['Shortlets', RENTRIGHT_APP.shortlets],
+  ['Sign in', RENTRIGHT_APP.signIn],
+]
+
+function ScreenTile({
+  label,
+  file,
+  flag,
+  children,
+}: {
+  label: string
+  file: string
+  flag?: string
+  children: ReactNode
+}) {
+  return (
+    <figure className="min-w-0">
+      {children}
+      <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span className="text-[14px] font-medium text-hb-ink">{label}</span>
+        {flag && <span className="hb-label !text-hb-signal">{flag}</span>}
+        <span className="w-full truncate font-hb-mono text-[11px] text-hb-ink-3">{file.split('/').pop()}</span>
+      </figcaption>
+    </figure>
+  )
+}
 
 function ComponentBlock({
   title,

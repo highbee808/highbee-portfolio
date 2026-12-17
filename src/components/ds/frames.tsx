@@ -3,17 +3,20 @@ import { Lock } from 'lucide-react'
 import { cx } from './primitives'
 
 /**
- * iPhone-style frame. Everything inside scales with the frame width
- * (container query units), so screens can be authored in `em`.
+ * iPhone-style frame. Bezel and corners scale with the frame width
+ * (container query units). Pass `island={false}` when the screenshot
+ * already shows the Dynamic Island.
  */
 export function Phone({
   children,
   width = 300,
+  island = true,
   className,
   style,
 }: {
   children: ReactNode
   width?: number
+  island?: boolean
   className?: string
   style?: CSSProperties
 }) {
@@ -34,15 +37,17 @@ export function Phone({
       >
         <div
           className="relative overflow-hidden"
-          style={{ borderRadius: '13cqw', aspectRatio: '9 / 19.5', fontSize: '4cqw' }}
+          style={{ borderRadius: '13cqw', aspectRatio: '9 / 19.5' }}
         >
           {children}
-          {/* Dynamic Island */}
-          <div
-            aria-hidden
-            className="absolute left-1/2 -translate-x-1/2 rounded-full bg-black"
-            style={{ top: '2.6%', width: '31%', height: '3.9%' }}
-          />
+          {/* Dynamic Island, placed as in a real iPhone screenshot */}
+          {island && (
+            <div
+              aria-hidden
+              className="absolute left-1/2 -translate-x-1/2 rounded-full bg-black"
+              style={{ top: '1.5%', width: '28.5%', height: '3.8%' }}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -65,7 +70,6 @@ export function Browser({
         'overflow-hidden rounded-hb-md border border-hb-line bg-hb-surface shadow-[var(--hb-shadow-lg),var(--hb-highlight)]',
         className,
       )}
-      style={{ containerType: 'inline-size' }}
     >
       <div className="flex h-10 items-center gap-3 border-b border-hb-line px-4">
         <div aria-hidden className="flex gap-1.5">
@@ -79,7 +83,7 @@ export function Browser({
         </div>
         <span aria-hidden className="w-[42px]" />
       </div>
-      <div style={{ fontSize: '1.6cqw' }}>{children}</div>
+      {children}
     </div>
   )
 }

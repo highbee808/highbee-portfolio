@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight, Github } from 'lucide-react'
 import { Button, Card, Ledger, Period, SectionLabel, Status, Wordmark, cx } from './primitives'
-import { Browser, Phone } from './frames'
-import { ReceiptScreen, RentRecordScreen, RentRightWebHero } from './rentright-mocks'
+import { AppScreen, RENTRIGHT_APP, RENTRIGHT_WEB, RentRightAppIcon, WebScreen } from './rentright'
 import { JourneyRail, type Milestone } from './journey'
 import { ThemeSwitch } from './interactive'
 
@@ -149,14 +148,15 @@ export function Hero({ compact = false }: { compact?: boolean }) {
 
         <div className="relative lg:col-span-6">
           <div className="relative ml-auto max-w-[560px]">
-            {/* Phones get the app alone; from sm up the website joins it */}
-            <Browser url="rentright.live" className="mr-[18%] hidden sm:block">
-              <RentRightWebHero />
-            </Browser>
+            {/* Phones get the app alone; from sm up the web app joins it.
+                The web shot is a light/dark pair that follows the theme. */}
+            <WebScreen
+              screen={RENTRIGHT_WEB.tenantHome}
+              sizes="(min-width: 1024px) 460px, 80vw"
+              className="mr-[18%] hidden sm:block"
+            />
             <div className="relative mx-auto w-[68%] max-w-[260px] sm:absolute sm:-bottom-6 sm:right-0 sm:mx-0 sm:w-[38%] sm:min-w-[150px]">
-              <Phone width={260}>
-                <RentRecordScreen />
-              </Phone>
+              <AppScreen screen={RENTRIGHT_APP.home} width={260} preload />
             </div>
           </div>
         </div>
@@ -173,6 +173,7 @@ export function CaseStudyFeature() {
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-5">
           <SectionLabel index="01">Flagship</SectionLabel>
+          <RentRightAppIcon size={64} className="mt-8" />
           <h2 className="hb-display-2 mt-6">
             RentRight
             <Period />
@@ -196,15 +197,11 @@ export function CaseStudyFeature() {
           <div className="relative grid h-full place-items-center overflow-hidden rounded-hb-xl border border-hb-line bg-hb-muted px-6 py-12 md:px-12 md:py-16">
             <div aria-hidden className="hb-grid-lines absolute inset-0 opacity-60" />
             <div className="relative flex w-full items-end justify-center gap-5 md:gap-8">
-              <div data-theme="dark" className="hidden sm:block w-[44%] max-w-[250px] -rotate-[4deg] translate-y-6">
-                <Phone width={250}>
-                  <ReceiptScreen />
-                </Phone>
+              <div className="hidden w-[44%] max-w-[250px] -rotate-[4deg] translate-y-6 sm:block">
+                <AppScreen screen={RENTRIGHT_APP.maintenance} width={250} />
               </div>
-              <div data-theme="light" className="w-[60%] max-w-[270px] sm:w-[48%]">
-                <Phone width={270}>
-                  <RentRecordScreen />
-                </Phone>
+              <div className="w-[60%] max-w-[270px] sm:w-[48%]">
+                <AppScreen screen={RENTRIGHT_APP.unit} width={270} />
               </div>
             </div>
           </div>
