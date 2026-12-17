@@ -1,0 +1,449 @@
+/* Same order Tailwind uses, declared first so this file can't reorder layers. */
+@layer theme, base, components, utilities;
+
+/* =====================================================================
+   HIGHBEE DESIGN SYSTEM — tokens
+   Two themes: Paper (light) and Black (true black).
+   Tokens are scoped by [data-theme] so any subtree can force a theme
+   (the style guide's side-by-side compare relies on this).
+   ===================================================================== */
+
+:root,
+[data-theme='light'] {
+  /* Surfaces */
+  --hb-canvas: #f6f6f3;
+  --hb-surface: #ffffff;
+  --hb-muted: #edede9;
+
+  /* Ink */
+  --hb-ink: #0a0a0a;
+  --hb-ink-2: #5c5c57;
+  --hb-ink-3: #6b6b65;
+  --hb-on-ink: #f6f6f3;
+
+  /* Lines */
+  --hb-line: rgba(10, 10, 10, 0.09);
+  --hb-line-strong: rgba(10, 10, 10, 0.18);
+
+  /* Signal — the only accent */
+  --hb-signal: #e0301e;
+  --hb-on-signal: #ffffff;
+  --hb-signal-soft: rgba(224, 48, 30, 0.1);
+
+  /* Elevation */
+  --hb-shadow-sm: 0 1px 2px rgba(10, 10, 10, 0.04);
+  --hb-shadow-md: 0 1px 2px rgba(10, 10, 10, 0.04), 0 12px 32px -16px rgba(10, 10, 10, 0.14);
+  --hb-shadow-lg: 0 2px 4px rgba(10, 10, 10, 0.04), 0 32px 64px -24px rgba(10, 10, 10, 0.22);
+  --hb-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+  /* Device frame */
+  --hb-device-bezel: #0a0a0a;
+  --hb-device-edge: #2a2a2a;
+
+  --hb-switch-x: 0%;
+
+  /* RentRight product imagery, adaptive variant */
+  --rr-a-bg: #fafaf8;
+  --rr-a-card: #ffffff;
+  --rr-a-ink: #0f172a;
+  --rr-a-muted: #64748b;
+  --rr-a-line: #e2e8f0;
+  --rr-a-green: #008751;
+  --rr-a-green-soft: #e6f4ec;
+  --rr-a-on-green: #ffffff;
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --hb-canvas: #000000;
+  --hb-surface: #0b0b0b;
+  --hb-muted: #141414;
+
+  --hb-ink: #f2f2ef;
+  --hb-ink-2: #a3a39e;
+  --hb-ink-3: #7c7c77;
+  --hb-on-ink: #000000;
+
+  --hb-line: rgba(255, 255, 255, 0.1);
+  --hb-line-strong: rgba(255, 255, 255, 0.2);
+
+  --hb-signal: #ff3b24;
+  --hb-on-signal: #000000;
+  --hb-signal-soft: rgba(255, 59, 36, 0.14);
+
+  --hb-shadow-sm: none;
+  --hb-shadow-md: none;
+  --hb-shadow-lg: none;
+  --hb-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --hb-device-bezel: #161616;
+  --hb-device-edge: #3a3a3a;
+
+  --hb-switch-x: 100%;
+
+  --rr-a-bg: #000000;
+  --rr-a-card: #0e0e0e;
+  --rr-a-ink: #f8fafc;
+  --rr-a-muted: #94a3b8;
+  --rr-a-line: rgba(255, 255, 255, 0.1);
+  --rr-a-green: #1fb26b;
+  --rr-a-green-soft: rgba(31, 178, 107, 0.14);
+  --rr-a-on-green: #000000;
+
+  color-scheme: dark;
+}
+
+/* Type families. next/font defines --font-geist-* on <body>, so these must
+   resolve there (a var() resolved on :root would be empty). */
+body {
+  --hb-font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hb-font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+:root {
+
+  /* Radius */
+  --hb-r-xs: 6px;
+  --hb-r-sm: 10px;
+  --hb-r-md: 16px;
+  --hb-r-lg: 24px;
+  --hb-r-xl: 32px;
+
+  /* Layout */
+  --hb-max: 1240px;
+  --hb-gutter: clamp(20px, 4vw, 40px);
+  --hb-section: clamp(88px, 12vw, 168px);
+
+  /* Motion */
+  --hb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hb-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --hb-fast: 160ms;
+  --hb-base: 260ms;
+  --hb-slow: 520ms;
+  --hb-reveal: 760ms;
+}
+
+@layer components {
+  /* =====================================================================
+     Base for Highbee surfaces
+     ===================================================================== */
+  .hb {
+    background: var(--hb-canvas);
+    color: var(--hb-ink);
+    font-family: var(--hb-font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  .hb ::selection {
+    background: var(--hb-signal);
+    color: var(--hb-on-signal);
+  }
+
+  .hb :focus-visible {
+    outline: 2px solid var(--hb-signal);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .hb-container {
+    width: 100%;
+    max-width: calc(var(--hb-max) + var(--hb-gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--hb-gutter);
+  }
+
+  /* =====================================================================
+     Type scale
+     ===================================================================== */
+  .hb-display-1,
+  .hb-display-2,
+  .hb-h1,
+  .hb-h2,
+  .hb-h3 {
+    font-family: var(--hb-font-sans);
+    font-weight: 600;
+    color: var(--hb-ink);
+    text-wrap: balance;
+  }
+
+  .hb-display-1 {
+    font-size: clamp(3.25rem, 8.4vw, 8.25rem);
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+
+  .hb-display-2 {
+    font-size: clamp(2.5rem, 5.6vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .hb-h1 {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .hb-h2 {
+    font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .hb-h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .hb-lead {
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    color: var(--hb-ink-2);
+    text-wrap: pretty;
+  }
+
+  .hb-body {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--hb-ink-2);
+    text-wrap: pretty;
+  }
+
+  .hb-small {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--hb-ink-2);
+  }
+
+  .hb-label {
+    font-family: var(--hb-font-mono);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--hb-ink-2);
+  }
+
+  .hb-data {
+    font-family: var(--hb-font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The brand period: every headline ends on the signal. */
+  /* Drawn as a round dot (Geist's own period is square) so headlines and the
+     wordmark share one mark. The glyph stays in the text for copy and screen
+     readers. Offsets are Geist metrics: baseline sits 0.29em above the box. */
+  .hb-period {
+    position: relative;
+    color: transparent;
+  }
+
+  .hb-period::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.29em;
+    width: 0.165em;
+    height: 0.165em;
+    margin-left: -0.0825em;
+    border-radius: 999px;
+    background: var(--hb-signal);
+  }
+
+  /* =====================================================================
+     Signal dot
+     ===================================================================== */
+  .hb-dot {
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 999px;
+    background: var(--hb-signal);
+    flex-shrink: 0;
+  }
+
+  .hb-dot-pulse {
+    position: relative;
+  }
+
+  .hb-dot-pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: hb-pulse 2.2s var(--hb-ease) infinite;
+  }
+
+  @keyframes hb-pulse {
+    0% { transform: scale(1); opacity: 0.55; }
+    70%, 100% { transform: scale(3); opacity: 0; }
+  }
+
+  /* =====================================================================
+     Primary button — the dot grows into the fill on hover
+     ===================================================================== */
+  .hb-btn-primary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--hb-ink);
+    color: var(--hb-on-ink);
+    transition: color var(--hb-base) var(--hb-ease);
+  }
+
+  .hb-btn-primary .hb-btn-dot {
+    position: relative;
+    z-index: 0;
+  }
+
+  .hb-btn-primary .hb-btn-dot::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--hb-signal);
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform var(--hb-slow) var(--hb-ease);
+    z-index: -1;
+  }
+
+  .hb-btn-primary .hb-btn-label {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (hover: hover) {
+    .hb-btn-primary:hover {
+      color: var(--hb-on-signal);
+    }
+
+    .hb-btn-primary:hover .hb-btn-dot::before {
+      transform: translate(-50%, -50%) scale(90);
+    }
+  }
+
+  /* =====================================================================
+     Reveal on scroll (CSS-driven; JS adds .is-in)
+     ===================================================================== */
+  .hb-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity var(--hb-reveal) var(--hb-ease),
+      transform var(--hb-reveal) var(--hb-ease);
+  }
+
+  .hb-reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Hairline grid texture used behind hero areas */
+  .hb-grid-lines {
+    background-image:
+      linear-gradient(to right, var(--hb-line) 1px, transparent 1px);
+    background-size: calc((100% - 1px) / 4) 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hb-reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    .hb-dot-pulse::after {
+      animation: none;
+    }
+
+    .hb-btn-primary .hb-btn-dot::before {
+      transition: none;
+    }
+  }
+
+  /* Theme switch thumb follows the active theme (no hydration flash) */
+  .hb-switch-thumb {
+    transition: transform var(--hb-base) var(--hb-ease);
+  }
+
+  /* Nearest [data-theme] wins, so forced-theme previews stay correct */
+  .hb-switch-thumb {
+    transform: translateX(var(--hb-switch-x, 0%));
+  }
+
+  /* Stagger helper for reveals */
+  .hb-reveal {
+    transition-delay: var(--hb-delay, 0ms);
+  }
+
+  /* =====================================================================
+     Product imagery: RentRight keeps its own palette inside device frames.
+     The Highbee frame around it stays monochrome.
+     ===================================================================== */
+  .rr {
+    --rr-bg: #fafaf8;
+    --rr-card: #ffffff;
+    --rr-ink: #0f172a;
+    --rr-muted: #64748b;
+    --rr-line: #e2e8f0;
+    --rr-green: #008751;
+    --rr-green-soft: #e6f4ec;
+    --rr-on-green: #ffffff;
+    background: var(--rr-bg);
+    color: var(--rr-ink);
+    font-family: var(--font-rr), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  .rr.rr-adaptive {
+    --rr-bg: var(--rr-a-bg);
+    --rr-card: var(--rr-a-card);
+    --rr-ink: var(--rr-a-ink);
+    --rr-muted: var(--rr-a-muted);
+    --rr-line: var(--rr-a-line);
+    --rr-green: var(--rr-a-green);
+    --rr-green-soft: var(--rr-a-green-soft);
+    --rr-on-green: var(--rr-a-on-green);
+  }
+
+  /* Primary button on an inverted (ink) band */
+  .hb-btn-primary.hb-btn-inverse {
+    background: var(--hb-on-ink);
+    color: var(--hb-ink);
+  }
+
+  @media (hover: hover) {
+    .hb-btn-primary.hb-btn-inverse:hover {
+      color: var(--hb-on-signal);
+    }
+  }
+}
+
+/* =====================================================================
+   Theme switch — circular reveal via View Transitions
+   ===================================================================== */
+html.hb-theme-switching,
+html.hb-theme-switching * {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+

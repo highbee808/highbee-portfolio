@@ -9,8 +9,10 @@ import { StickyHeader } from '@/components/ui/sticky-header'
 export function SiteChrome() {
   const pathname = usePathname()
   const isDiscoveryRoute = pathname.startsWith('/discovery')
+  // Pages built on the new Highbee design system bring their own chrome.
+  const isDesignSystemRoute = pathname.startsWith('/style-guide')
 
-  if (isDiscoveryRoute) {
+  if (isDiscoveryRoute || isDesignSystemRoute) {
     return null
   }
 

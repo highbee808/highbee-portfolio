@@ -1,4 +1,5 @@
 @import '../styles/safari-performance.css';
+@import '../styles/hb-tokens.css';
 @import "tailwindcss";
 
 /* ===========================================
@@ -92,6 +93,33 @@ html[data-theme='light'] {
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);
   --font-serif: var(--font-instrument-serif);
+}
+
+/* Highbee design system — utilities: bg-hb-canvas, text-hb-ink, border-hb-line, font-hb … */
+@theme inline {
+  --color-hb-canvas: var(--hb-canvas);
+  --color-hb-surface: var(--hb-surface);
+  --color-hb-muted: var(--hb-muted);
+  --color-hb-ink: var(--hb-ink);
+  --color-hb-ink-2: var(--hb-ink-2);
+  --color-hb-ink-3: var(--hb-ink-3);
+  --color-hb-on-ink: var(--hb-on-ink);
+  --color-hb-line: var(--hb-line);
+  --color-hb-line-strong: var(--hb-line-strong);
+  --color-hb-signal: var(--hb-signal);
+  --color-hb-on-signal: var(--hb-on-signal);
+  --color-hb-signal-soft: var(--hb-signal-soft);
+
+  --font-hb: var(--hb-font-sans);
+  --font-hb-mono: var(--hb-font-mono);
+
+  --radius-hb-xs: var(--hb-r-xs);
+  --radius-hb-sm: var(--hb-r-sm);
+  --radius-hb-md: var(--hb-r-md);
+  --radius-hb-lg: var(--hb-r-lg);
+  --radius-hb-xl: var(--hb-r-xl);
+
+  --ease-hb: var(--hb-ease);
 }
 
 html {
