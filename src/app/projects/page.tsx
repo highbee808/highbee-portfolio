@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Github } from 'lucide-react'
-import { Button, Period, SectionLabel, Status } from '@/components/ds/primitives'
+import { ArrowRight } from 'lucide-react'
+import { Period, SectionLabel, Status } from '@/components/ds/primitives'
 import { AppScreen, RENTRIGHT_APP, RENTRIGHT_WEB, RentRightAppIcon, WebScreen } from '@/components/ds/rentright'
-import { OPEN_SOURCE } from '@/components/ds/patterns'
+import { OPEN_SOURCE, PRODUCTS, ProjectCards } from '@/components/ds/patterns'
 import { PageShell } from '@/components/ds/page-kit'
 
 const TITLE = 'Work'
 const DESCRIPTION =
-  'Work by Highbee: RentRight, our own rent records company on the web and the App Store, and the open-source tools LaunchKit and Upvotely.'
+  'Work by Highbee: RentRight, our own rent records company on the web and the App Store, TaskRite, our own AI task manager, CoSign, a web app and Chrome extension for creator groups, and the open-source tools LaunchKit and Upvotely.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -30,7 +30,8 @@ export default function WorkPage() {
           <Period />
         </h1>
         <p className="hb-lead mt-8 max-w-[50ch]">
-          Our own company, from a name on paper to the App Store, and the free tools we&apos;ve released along the way.
+          Our own company, from a name on paper to the App Store, two more apps we&apos;ve built, and the free tools
+          we&apos;ve released along the way.
         </p>
       </header>
 
@@ -79,6 +80,10 @@ export default function WorkPage() {
         </article>
       </section>
 
+      <section className="hb-container mt-6 md:mt-8">
+        <ProjectCards projects={PRODUCTS} as="h2" />
+      </section>
+
       <section className="hb-container pt-[var(--hb-section)]">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -88,59 +93,8 @@ export default function WorkPage() {
           <p className="hb-small max-w-[36ch]">Use them, read the code, or send a pull request.</p>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-8">
-          {OPEN_SOURCE.map((project, i) => (
-            <article
-              key={project.name}
-              className="hb-reveal group relative flex flex-col overflow-hidden rounded-hb-xl border border-hb-line bg-hb-muted"
-              style={{ transitionDelay: `${i * 90}ms` }}
-            >
-              <div className="relative h-[230px] overflow-hidden sm:h-[300px]">
-                <WebScreen
-                  screen={project.screen}
-                  url={project.live.replace('https://', '')}
-                  sizes="(min-width: 768px) 640px, 120vw"
-                  className="absolute left-6 top-6 w-[calc(100%-1.5rem)] transition-transform duration-700 ease-hb group-hover:-translate-y-1.5 sm:w-[600px] md:left-8 md:top-8 md:w-[680px]"
-                />
-              </div>
-              <div className="flex flex-1 flex-col border-t border-hb-line bg-hb-surface p-6 md:p-8">
-                <h3 className="hb-h1">
-                  <Link
-                    href={project.href}
-                    className="transition-colors duration-500 ease-hb after:absolute after:inset-0 after:z-10 group-hover:text-hb-signal"
-                  >
-                    {project.name}
-                  </Link>
-                </h3>
-                <p className="hb-body mt-3 max-w-[48ch]">{project.summary}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {project.tags.map((t) => (
-                    <span key={t} className="hb-label rounded-full border border-hb-line px-2.5 py-1 !text-[10.5px]">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                {/* Above the card link, so these stay their own links */}
-                <div className="relative z-20 mt-auto flex flex-wrap gap-x-6 gap-y-3 pt-8">
-                  <Button variant="ghost" href={project.href}>
-                    Case study
-                  </Button>
-                  <Button variant="ghost" href={project.live} external>
-                    Live
-                  </Button>
-                  <a
-                    href={project.code}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-hb-ink-2 transition-colors hover:text-hb-ink"
-                  >
-                    <Github className="size-4" />
-                    Code
-                  </a>
-                </div>
-              </div>
-            </article>
-          ))}
+        <div className="mt-10">
+          <ProjectCards projects={OPEN_SOURCE} />
         </div>
       </section>
     </PageShell>

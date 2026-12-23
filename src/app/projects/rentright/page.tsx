@@ -155,9 +155,9 @@ export default function RentRightCaseStudy() {
       </CaseSection>
 
       <NextCase
-        href="/projects/launchkit"
-        name="LaunchKit"
-        summary="A free legal document generator with 31 document types, and the work it took to make it smooth on Safari."
+        href="/projects/taskrite"
+        name="TaskRite"
+        summary="An AI task manager that turns one line into a plan, with help inside every step."
       />
     </PageShell>
   )

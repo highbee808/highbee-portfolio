@@ -3,12 +3,15 @@ import { Period, SectionHeader } from '@/components/ds/primitives'
 import { RevealObserver } from '@/components/ds/interactive'
 import { SiteHeader } from '@/components/ds/site-header'
 import {
+  About,
   CONTACT,
   CaseStudyFeature,
   Hero,
   OPEN_SOURCE,
   PACKAGES,
+  PRODUCTS,
   ProcessSteps,
+  ProjectCards,
   ProjectRow,
   ProofPoints,
   ServicesGrid,
@@ -90,7 +93,11 @@ export default function Home() {
         <section id="work" className="scroll-mt-16 pt-[var(--hb-section)]">
           <CaseStudyFeature index="02" />
 
-          <div className="hb-container mt-28 md:mt-36">
+          <div className="hb-container mt-20 md:mt-36">
+            <ProjectCards projects={PRODUCTS} />
+          </div>
+
+          <div className="hb-container mt-20 md:mt-28">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="hb-label">Open source</p>
@@ -144,8 +151,12 @@ export default function Home() {
           </div>
         </section>
 
+        <section id="about" className="scroll-mt-16 pt-[var(--hb-section)]">
+          <About index="05" />
+        </section>
+
         <section id="start" className="scroll-mt-16 pb-8 pt-[var(--hb-section)]">
-          <StartProject index="05" />
+          <StartProject index="06" />
         </section>
       </main>
 

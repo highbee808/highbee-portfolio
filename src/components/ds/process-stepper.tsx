@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { Pause, Play } from 'lucide-react'
+import { Pause, Play, Plus } from 'lucide-react'
 import { Ledger, Period, Status, cx } from './primitives'
 import { AppScreen, RENTRIGHT_APP, RENTRIGHT_WEB, RentRightAppIcon, WebScreen } from './rentright'
 import { Stage } from './rentright-story'
 import type { Milestone } from './journey'
+import { useLargeScreen } from './use-large-screen'
 
 /*
  * How a project runs, as a stepper (after Crisp's four-step section, found on
@@ -14,8 +15,8 @@ import type { Milestone } from './journey'
  * bar while a panel beside them shows the step on RentRight. The bar is a CSS
  * animation, so nothing re-renders per frame; it holds while the pointer or
  * focus is inside, while the section is off screen, and when paused. On small
- * screens and with reduced motion nothing moves: each step opens on tap and
- * carries its own panel.
+ * screens and with reduced motion nothing moves. Small screens start with every
+ * step folded; a step opens on tap and carries its own panel.
  */
 
 export type ProcessStep = {
@@ -30,19 +31,6 @@ type Fact = { label: string; value: string }
 
 const STEP_MS = 7000
 const pad = (n: number) => String(n).padStart(2, '0')
-
-const LARGE = '(min-width: 1024px)'
-function useLargeScreen() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia(LARGE)
-      mq.addEventListener('change', onChange)
-      return () => mq.removeEventListener('change', onChange)
-    },
-    () => window.matchMedia(LARGE).matches,
-    () => false,
-  )
-}
 
 const BRIEF = [
   ['The idea', 'Two or three sentences'],
@@ -174,6 +162,8 @@ export function ProcessStepper({
   className?: string
 }) {
   const [active, setActive] = useState(0)
+  // Small screens only: steps open and close on their own
+  const [open, setOpen] = useState<readonly number[]>([])
   // Bumped on every selection so the progress animations restart
   const [cycle, setCycle] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -199,6 +189,10 @@ export function ProcessStepper({
     setCycle((c) => c + 1)
   }
   const next = () => select((active + 1) % steps.length)
+  const press = (i: number) => {
+    if (large) select(i)
+    else setOpen((o) => (o.includes(i) ? o.filter((n) => n !== i) : [...o, i]))
+  }
 
   const timing = {
     animationDuration: `${STEP_MS}ms`,
@@ -218,7 +212,7 @@ export function ProcessStepper({
     >
       <ol className="space-y-2 lg:col-span-5">
         {steps.map((s, i) => {
-          const on = i === active
+          const on = large ? i === active : open.includes(i)
           return (
             <li
               key={s.step}
@@ -232,7 +226,7 @@ export function ProcessStepper({
               <h3>
                 <button
                   type="button"
-                  onClick={() => select(i)}
+                  onClick={() => press(i)}
                   aria-expanded={on}
                   aria-controls={`process-step-${i}`}
                   className="flex w-full items-center gap-4 px-5 py-4 text-left after:absolute after:inset-0 after:rounded-hb-lg after:content-['']"
@@ -246,6 +240,13 @@ export function ProcessStepper({
                     {pad(i + 1)}
                   </span>
                   <span className="text-[19px] font-semibold tracking-[-0.02em] text-hb-ink">{s.step}</span>
+                  <Plus
+                    aria-hidden
+                    className={cx(
+                      'ml-auto size-5 shrink-0 text-hb-ink-2 transition-transform duration-[var(--hb-base)] ease-[var(--hb-ease)] motion-reduce:transition-none lg:hidden',
+                      on && 'rotate-45',
+                    )}
+                  />
                 </button>
               </h3>
 

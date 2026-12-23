@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Github } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Github, MessageCircle } from 'lucide-react'
 import { Marquee } from '@/components/ui/marquee'
 import { Button, Card, Ledger, Period, SectionLabel, Status, Wordmark, cx } from './primitives'
-import { AppScreen, RENTRIGHT_APP, RENTRIGHT_WEB, RentRightAppIcon, WebScreen } from './rentright'
+import { AppScreen, RENTRIGHT_APP, RENTRIGHT_WEB, RentRightAppIcon, WebScreen, type Screen } from './rentright'
 import { JourneyRail, type Milestone } from './journey'
 import { RentRightStory } from './rentright-story'
 import { LAUNCHKIT_SCREENS, UPVOTELY_SCREENS } from './open-source'
+import { COSIGN_EXTENSION_URL, COSIGN_SCREENS, COSIGN_URL } from './cosign'
+import { TASKRITE_SCREENS, TASKRITE_URL } from './taskrite'
 import { ThemeSwitch } from './interactive'
 import { NavLinks } from './nav-links'
 import { ProcessStepper } from './process-stepper'
@@ -128,7 +131,41 @@ export const PROCESS = [
   },
 ]
 
-export const OPEN_SOURCE = [
+export type Project = {
+  name: string
+  summary: string
+  tags: readonly string[]
+  href: string
+  live: string
+  /** Only for public repos. */
+  code?: string
+  extension?: string
+  screen: Screen
+}
+
+/** The apps after RentRight. Their code is private. */
+export const PRODUCTS: readonly Project[] = [
+  {
+    name: 'TaskRite',
+    summary: 'Our own AI task manager. Describe what you need to do, and it breaks the work into clear subtasks.',
+    tags: ['Next.js', 'Supabase', 'Claude'],
+    href: '/projects/taskrite',
+    live: TASKRITE_URL,
+    screen: TASKRITE_SCREENS.home,
+  },
+  {
+    name: 'CoSign',
+    summary:
+      'A web app that helps creator groups see who is taking part, with a companion Chrome extension that checks it for them.',
+    tags: ['Next.js', 'Supabase', 'Chrome extension'],
+    href: '/projects/cosign',
+    live: COSIGN_URL,
+    extension: COSIGN_EXTENSION_URL,
+    screen: COSIGN_SCREENS.home,
+  },
+]
+
+export const OPEN_SOURCE: readonly Project[] = [
   {
     name: 'LaunchKit',
     summary: 'A free legal document generator. 31 document types, from privacy policies to NDAs, made in the browser with no account.',
@@ -209,12 +246,10 @@ export function Hero({ compact = false }: { compact?: boolean }) {
             </Link>
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Button size="lg" href={START_HREF}>
+            <Button size="lg" href={START_HREF} className="max-sm:flex-1 max-sm:px-3">
               Start a project
             </Button>
-            <Button size="lg" variant="secondary" href="/#work">
-              See RentRight
-            </Button>
+            <WhatsAppButton size="lg" className="max-sm:flex-1 max-sm:px-3" />
           </div>
         </div>
 
@@ -283,6 +318,82 @@ export function CaseStudyFeature({ index = '01' }: { index?: string }) {
   )
 }
 
+/* ── Project cards ────────────────────────────────────────────────── */
+
+/** A project under RentRight. The whole card opens the case study. */
+export function ProjectCard({ project, as: Heading = 'h3' }: { project: Project; as?: 'h2' | 'h3' }) {
+  return (
+    <article className="hb-reveal group relative flex flex-col overflow-hidden rounded-hb-xl border border-hb-line bg-hb-muted">
+      <div className="relative h-[210px] overflow-hidden sm:h-[300px]">
+        <WebScreen
+          screen={project.screen}
+          url={project.live.replace('https://', '')}
+          sizes="(min-width: 640px) 680px, 100vw"
+          className="absolute left-6 top-6 w-[calc(100%-1.5rem)] transition-transform duration-700 ease-hb group-hover:-translate-y-1.5 sm:w-[600px] md:left-8 md:top-8 md:w-[680px]"
+        />
+      </div>
+      <div className="flex flex-1 flex-col border-t border-hb-line bg-hb-surface p-6 md:p-8">
+        <Heading className="hb-h1">
+          <Link
+            href={project.href}
+            className="transition-colors duration-500 ease-hb after:absolute after:inset-0 after:z-10 group-hover:text-hb-signal"
+          >
+            {project.name}
+          </Link>
+        </Heading>
+        <p className="hb-body mt-3 max-w-[48ch]">{project.summary}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {project.tags.map((t) => (
+            <span key={t} className="hb-label rounded-full border border-hb-line px-2.5 py-1 !text-[10.5px]">
+              {t}
+            </span>
+          ))}
+        </div>
+        {/* Above the card link, so these stay their own links */}
+        <div className="relative z-20 mt-auto flex flex-wrap gap-x-6 gap-y-3 pt-8">
+          <Button variant="ghost" href={project.href}>
+            Case study
+          </Button>
+          <Button variant="ghost" href={project.live} external>
+            Live
+          </Button>
+          {project.extension ? (
+            <Button variant="ghost" href={project.extension} external>
+              Extension
+            </Button>
+          ) : null}
+          {project.code ? <CodeLink href={project.code} /> : null}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+/** Two cards to a row from md up, stacked on phones. */
+export function ProjectCards({ projects, as }: { projects: readonly Project[]; as?: 'h2' | 'h3' }) {
+  return (
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+      {projects.map((project) => (
+        <ProjectCard key={project.name} project={project} as={as} />
+      ))}
+    </div>
+  )
+}
+
+function CodeLink({ href }: { href: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 text-[14px] font-medium text-hb-ink-2 transition-colors hover:text-hb-ink"
+    >
+      <Github className="size-4" />
+      Code
+    </a>
+  )
+}
+
 /* ── Proof points ─────────────────────────────────────────────────── */
 
 export function ProofPoints() {
@@ -339,11 +450,12 @@ function ServiceCardBody({ pkg }: { pkg: (typeof PACKAGES)[number] }) {
   )
 }
 
+/** A swipe row on phones, where the next card peeks in; a grid from sm up. */
 export function ServicesGrid() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="-mx-[var(--hb-gutter)] flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-[var(--hb-gutter)] px-[var(--hb-gutter)] pb-8 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4">
       {PACKAGES.map((pkg, i) => (
-        <div key={pkg.name} className="hb-reveal" style={{ ['--hb-delay' as string]: `${i * 80}ms` }}>
+        <div key={pkg.name} className="hb-reveal max-sm:w-[84%] max-sm:shrink-0 max-sm:transform-none max-sm:snap-start max-sm:opacity-100" style={{ ['--hb-delay' as string]: `${i * 80}ms` }}>
           <ServiceCard pkg={pkg} />
         </div>
       ))}
@@ -362,7 +474,7 @@ export function ProcessSteps() {
 
 /* ── Open source ──────────────────────────────────────────────────── */
 
-export function ProjectRow({ project }: { project: (typeof OPEN_SOURCE)[number] }) {
+export function ProjectRow({ project }: { project: Project }) {
   return (
     <article className="group grid items-start gap-6 border-b border-hb-line py-9 md:grid-cols-12 md:gap-6">
       <div className="md:col-span-4">
@@ -389,17 +501,63 @@ export function ProjectRow({ project }: { project: (typeof OPEN_SOURCE)[number] 
         <Button variant="ghost" href={project.live} external>
           Live
         </Button>
-        <a
-          href={project.code}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[14px] font-medium text-hb-ink-2 transition-colors hover:text-hb-ink"
-        >
-          <Github className="size-4" />
-          Code
-        </a>
+        {project.code ? <CodeLink href={project.code} /> : null}
       </div>
     </article>
+  )
+}
+
+/* ── About ────────────────────────────────────────────────────────── */
+
+export function About({ index = '05' }: { index?: string }) {
+  return (
+    <div className="hb-container">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-6">
+        {/* The portrait has its own white ground, in both themes */}
+        <div className="hb-reveal relative aspect-square w-full max-w-[280px] overflow-hidden rounded-hb-xl border border-hb-line bg-white sm:max-w-[380px] lg:col-span-4 lg:max-w-none">
+          <Image
+            src="/images/profile-cartoon.png"
+            alt="Illustrated portrait of Ibrahim Lawal, smiling"
+            fill
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 380px, 280px"
+            className="object-cover"
+          />
+        </div>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <SectionLabel index={index}>Who you&apos;ll work with</SectionLabel>
+          <h2 className="hb-display-2 mt-6">
+            I&apos;m Ibrahim Lawal
+            <Period />
+          </h2>
+          <p className="hb-lead mt-6 max-w-[50ch]">
+            I design and build websites, mobile apps and the systems behind them, from the first sketch to the App
+            Store. I started teaching myself to code in 2020 and have worked as a full-stack developer since 2023. Now I lead
+            Highbee, a product studio in Lagos, and RentRight, the company we built for ourselves.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            <Button variant="ghost" href="/resume">
+              Read my resume
+            </Button>
+            <Button variant="ghost" href={CONTACT.linkedin} external>
+              LinkedIn
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ── WhatsApp ─────────────────────────────────────────────────────── */
+
+export function WhatsAppButton({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg'; className?: string }) {
+  return (
+    <Button size={size} variant="secondary" href={CONTACT.whatsapp} external className={className}>
+      <span className="inline-flex items-center gap-2">
+        <MessageCircle aria-hidden className="size-[1.1em] text-hb-signal" />
+        WhatsApp
+      </span>
+    </Button>
   )
 }
 
@@ -443,7 +601,8 @@ const NEXT_STEPS = [
 export function StartProject({ index = '06' }: { index?: string }) {
   return (
     <div className="hb-container">
-      <div className="grid gap-14 lg:grid-cols-12 lg:gap-6">
+      {/* Phones: heading, form, then what happens next. From lg the form sits beside both. */}
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-6">
         <div className="lg:col-span-5">
           <SectionLabel index={index}>Start a project</SectionLabel>
           <h2 className="hb-display-2 mt-6">
@@ -453,7 +612,12 @@ export function StartProject({ index = '06' }: { index?: string }) {
           <p className="hb-lead mt-6 max-w-[40ch]">
             Tell us what you&apos;re building and where you are with it. We&apos;ll come back with a plan.
           </p>
-          <p className="hb-label mt-12">What happens next</p>
+        </div>
+        <div className="lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
+          <StartProjectForm email={CONTACT.email} />
+        </div>
+        <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2">
+          <p className="hb-label">What happens next</p>
           <ol className="mt-5 border-t border-hb-line">
             {NEXT_STEPS.map((step, i) => (
               <li key={step} className="grid grid-cols-[2.5rem_1fr] gap-2 border-b border-hb-line py-4">
@@ -462,8 +626,12 @@ export function StartProject({ index = '06' }: { index?: string }) {
               </li>
             ))}
           </ol>
-          <p className="hb-small mt-8">
-            Prefer email?{' '}
+          <p className="hb-h3 mt-10">Rather just talk?</p>
+          <div className="mt-4">
+            <WhatsAppButton />
+          </div>
+          <p className="hb-small mt-5">
+            Or email{' '}
             <a
               href={`mailto:${CONTACT.email}`}
               className="font-medium text-hb-ink underline decoration-hb-line-strong underline-offset-4 transition-colors hover:decoration-hb-signal"
@@ -471,9 +639,6 @@ export function StartProject({ index = '06' }: { index?: string }) {
               {CONTACT.email}
             </a>
           </p>
-        </div>
-        <div className="lg:col-span-6 lg:col-start-7">
-          <StartProjectForm email={CONTACT.email} />
         </div>
       </div>
     </div>
@@ -484,6 +649,8 @@ export function StartProject({ index = '06' }: { index?: string }) {
 
 export const CONTACT = {
   email: 'hello@highbee.dev',
+  /** Opens a chat with a first line already written; the visitor sends it. */
+  whatsapp: `https://wa.me/2348125085287?text=${encodeURIComponent("Hi Ibrahim, I'd like to talk about a project.")}`,
   linkedin: 'https://linkedin.com/in/highbee',
   github: 'https://github.com/highbee808',
 }
@@ -493,13 +660,15 @@ export function SiteFooter() {
     {
       title: 'Studio',
       // Projects already heads the Work column, as All work
-      links: NAV_LINKS.filter((l) => l.href !== '/projects'),
+      links: [...NAV_LINKS.filter((l) => l.href !== '/projects'), { label: 'About', href: '/#about' }],
     },
     {
       title: 'Work',
       links: [
         { label: 'All work', href: '/projects' },
         { label: 'RentRight', href: '/projects/rentright' },
+        { label: 'TaskRite', href: '/projects/taskrite' },
+        { label: 'CoSign', href: '/projects/cosign' },
         { label: 'LaunchKit', href: '/projects/launchkit' },
         { label: 'Upvotely', href: '/projects/upvotely' },
       ],
@@ -508,6 +677,7 @@ export function SiteFooter() {
       title: 'Contact',
       links: [
         { label: 'Start a project', href: START_HREF },
+        { label: 'WhatsApp', href: CONTACT.whatsapp, external: true },
         { label: 'Email', href: `mailto:${CONTACT.email}`, external: true },
         { label: 'LinkedIn', href: CONTACT.linkedin, external: true },
         { label: 'GitHub', href: CONTACT.github, external: true },

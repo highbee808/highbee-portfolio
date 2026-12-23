@@ -1,14 +1,17 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Plus } from 'lucide-react'
 import { cx } from './primitives'
 import { AppScreen, RENTRIGHT_APP, RENTRIGHT_WEB, Screenshot, WebScreen } from './rentright'
+import { useLargeScreen } from './use-large-screen'
 
 /*
  * RentRight told as a scroll story. On large screens the chapters scroll on
  * the left while the screens stay pinned on the right and change with the
  * chapter in the middle of the viewport (CSS sticky, after 21st.dev's
- * Sticky Scroll). On smaller screens each chapter shows its own screens.
+ * Sticky Scroll). On smaller screens the chapters fold: the first is open and
+ * the rest open on tap, each with its own screens, so the page stays short.
  * Every screen is a real capture of rentright.live or the iOS app.
  */
 
@@ -108,6 +111,10 @@ export function Stage({ className, children }: { className: string; children: Re
 
 export function RentRightStory({ className }: { className?: string }) {
   const [active, setActive] = useState(0)
+  // Small screens only. Chapters open and close on their own, so opening one
+  // never moves the row that was just tapped.
+  const [open, setOpen] = useState<readonly number[]>([0])
+  const large = useLargeScreen()
   const chapterRefs = useRef<(HTMLLIElement | null)[]>([])
 
   // The chapter crossing the middle of the viewport is the active one.
@@ -127,38 +134,75 @@ export function RentRightStory({ className }: { className?: string }) {
   return (
     <div className={cx('grid grid-cols-1 gap-6 lg:grid-cols-12', className)}>
       {/* Chapters */}
-      <ol className="lg:col-span-5">
-        {CHAPTERS.map((chapter, i) => (
-          <li
-            key={chapter.id}
-            ref={(el) => {
-              chapterRefs.current[i] = el
-            }}
-            data-index={i}
-            className="flex flex-col justify-center py-10 first:pt-0 lg:min-h-[64svh] lg:py-0"
-          >
-            {/* Below lg each chapter carries its own screens */}
-            <Stage className="relative mb-8 px-5 py-8 sm:px-10 sm:py-12 lg:hidden">
-              <div className="relative mx-auto max-w-[560px]">
-                <ChapterVisual id={chapter.id} />
-              </div>
-            </Stage>
-
-            <div
-              className={cx(
-                'border-l-2 pl-6 transition-[border-color,opacity] duration-[var(--hb-base)] ease-[var(--hb-ease)]',
-                i === active ? 'border-hb-signal' : 'border-hb-line lg:opacity-40'
-              )}
+      <ol className="border-t border-hb-line lg:col-span-5 lg:border-t-0">
+        {CHAPTERS.map((chapter, i) => {
+          const shown = large || open.includes(i)
+          return (
+            <li
+              key={chapter.id}
+              ref={(el) => {
+                chapterRefs.current[i] = el
+              }}
+              data-index={i}
+              className="border-b border-hb-line lg:flex lg:min-h-[64svh] lg:flex-col lg:justify-center lg:border-b-0"
             >
-              <p className="flex items-center gap-3">
-                <span className="hb-data text-hb-ink">{pad(i + 1)}</span>
-                <span className="hb-label">{chapter.label}</span>
-              </p>
-              <h3 className="hb-h1 mt-4 max-w-[18ch]">{chapter.title}</h3>
-              <p className="hb-body mt-4 max-w-[42ch]">{chapter.detail}</p>
-            </div>
-          </li>
-        ))}
+              <div
+                className={cx(
+                  'transition-[border-color,opacity] duration-[var(--hb-base)] ease-[var(--hb-ease)] lg:border-l-2 lg:pl-6',
+                  i === active ? 'lg:border-hb-signal' : 'lg:border-hb-line lg:opacity-40'
+                )}
+              >
+                <div className="relative py-5 pr-12 lg:py-0 lg:pr-0">
+                  <p className="flex items-center gap-3">
+                    <span className="hb-data text-hb-ink">{pad(i + 1)}</span>
+                    <span className="hb-label">{chapter.label}</span>
+                  </p>
+                  <h3 className="hb-h1 mt-2 max-lg:text-[20px] max-lg:leading-[1.25] max-lg:tracking-[-0.02em] lg:mt-4 lg:max-w-[18ch]">
+                    {large ? (
+                      chapter.title
+                    ) : (
+                      <button
+                        type="button"
+                        aria-expanded={shown}
+                        aria-controls={`rentright-chapter-${chapter.id}`}
+                        onClick={() => setOpen((o) => (o.includes(i) ? o.filter((n) => n !== i) : [...o, i]))}
+                        className="text-left after:absolute after:inset-0 after:content-[''] lg:pointer-events-none"
+                      >
+                        {chapter.title}
+                      </button>
+                    )}
+                  </h3>
+                  <Plus
+                    aria-hidden
+                    className={cx(
+                      'absolute right-1 top-1/2 size-5 -translate-y-1/2 text-hb-ink-2 transition-transform duration-[var(--hb-base)] ease-[var(--hb-ease)] motion-reduce:transition-none lg:hidden',
+                      shown && 'rotate-45'
+                    )}
+                  />
+                </div>
+
+                <div
+                  id={`rentright-chapter-${chapter.id}`}
+                  inert={!shown}
+                  className={cx(
+                    'grid transition-[grid-template-rows] duration-[var(--hb-slow)] ease-[var(--hb-ease)] motion-reduce:transition-none lg:grid-rows-[1fr]',
+                    shown ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                  )}
+                >
+                  <div className="min-w-0 overflow-hidden">
+                    <p className="hb-body max-w-[42ch] lg:mt-4">{chapter.detail}</p>
+                    {/* Below lg each chapter carries its own screens */}
+                    <Stage className="relative mb-7 mt-5 px-5 py-8 sm:px-10 sm:py-12 lg:hidden">
+                      <div className="relative mx-auto max-w-[560px]">
+                        <ChapterVisual id={chapter.id} />
+                      </div>
+                    </Stage>
+                  </div>
+                </div>
+              </div>
+            </li>
+          )
+        })}
       </ol>
 
       {/* Pinned screens, large screens only */}
